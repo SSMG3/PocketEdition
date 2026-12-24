@@ -13,19 +13,34 @@ This repository contains the archived source code for a 2013 version of Minecraf
 
 ## Building
 
-The scripts build native Android libraries and an unsigned iOS simulator app. They do not produce an APK or an installable device build.
+The scripts build a signed Android APK and an unsigned iOS simulator app.
 
 ### Android
 
-Install Android NDK r10e. The project uses GCC 4.8, STLport and the android-9 platform, which newer NDK releases do not provide. Set `ANDROID_NDK_HOME` to the extracted NDK directory, then run
+Install JDK 17, Android SDK Platform 35, Build Tools 35.0.0 and NDK 27.1.12297006. Set `ANDROID_SDK_ROOT` and `ANDROID_NDK_HOME` to their installation directories. The build targets Android 5.0 or later and includes both `armeabi-v7a` and `arm64-v8a`.
 
 ```bash
-export ANDROID_NDK_HOME=/path/to/android-ndk-r10e
+export ANDROID_SDK_ROOT=/path/to/android-sdk
+export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.1.12297006"
 bash build_android.sh debug
 bash build_android.sh release
 ```
 
-The libraries are written to `handheld/project/android/libs/armeabi-v7a/`. Unstripped libraries are under `handheld/project/android/obj/local/armeabi-v7a/`. Set `BUILD_JOBS` to limit parallel compilation or `VERBOSE_BUILD=1` for full compiler commands.
+APKs are written to `build/android/{debug,release}/minecraftpe-{debug,release}.apk`. Set `BUILD_JOBS` to limit parallel compilation or `VERBOSE_BUILD=1` for full compiler commands.
+
+On Windows, the equivalent debug build in PowerShell uses
+
+```powershell
+$root = (Get-Location).Path.Replace('\', '/')
+$env:NDK_MODULE_PATH = "$root/handheld/project/lib_projects"
+& "$env:ANDROID_NDK_HOME/ndk-build.cmd" "NDK_PROJECT_PATH=$root/handheld/project/android" "NDK_OUT=$root/build/android/debug/obj" "NDK_LIBS_OUT=$root/build/android/debug/libs" NDK_DEBUG=1
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+python tools/package_android.py debug --libs build/android/debug/libs
+```
+
+World data is stored in the app-specific external directory, with internal storage as a fallback. Existing saves in the legacy shared-storage location are not migrated automatically.
+
+The included development keystore is public and intended only for testing. To sign with your own key, set `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and, if different, `ANDROID_KEY_PASSWORD`. CI also accepts `ANDROID_KEYSTORE_BASE64` as a GitHub Actions secret. Configure the password and alias secrets alongside it. Keep the same signing key across releases to allow Android updates.
 
 ### iOS
 
@@ -40,7 +55,7 @@ Products are written to `build/ios/Build/Products/` under the configuration and 
 
 ### CI and validation
 
-The Debug Build and Release workflows are available through GitHub Actions workflow dispatch. Select Android, iOS or both. The release workflow publishes a GitHub release after the selected builds succeed.
+Both workflows run on pushes to `main` and can also be started manually. Each successful main-branch release publishes a GitHub prerelease tagged `main-<commit SHA>` containing the signed APK and iOS simulator archive. Manual releases use the supplied tag or the manifest version. Android release version codes increase with the release workflow run number.
 
 To check the Android source paths and run the script tests locally, use
 

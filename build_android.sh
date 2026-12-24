@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-ANDROID_PROJECT="$ROOT/handheld/project/android"
+PROJECT="$ROOT/handheld/project/android"
 MODE="${1:-debug}"
 
 case "$MODE" in
@@ -11,29 +11,30 @@ case "$MODE" in
   *) echo "usage: $0 {debug|release}" >&2; exit 1 ;;
 esac
 
-if [[ ! -f "$ANDROID_PROJECT/jni/Android.mk" || ! -f "$ANDROID_PROJECT/jni/Application.mk" ]]; then
-  echo "error: missing Android makefiles in $ANDROID_PROJECT/jni" >&2
-  exit 1
-fi
-
 if [[ -z "${ANDROID_NDK_HOME:-}" || ! -x "$ANDROID_NDK_HOME/ndk-build" ]]; then
-  echo "error: set ANDROID_NDK_HOME to an NDK r10e installation" >&2
+  echo "error: set ANDROID_NDK_HOME to NDK 27.1.12297006" >&2
   exit 1
 fi
 
 export NDK_MODULE_PATH="$ROOT/handheld/project/lib_projects${NDK_MODULE_PATH:+:$NDK_MODULE_PATH}"
+OUT="$ROOT/build/android/$MODE"
 NPROC="${BUILD_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
+mkdir -p "$OUT"
 
 "$ANDROID_NDK_HOME/ndk-build" \
-  NDK_PROJECT_PATH="$ANDROID_PROJECT" \
+  NDK_PROJECT_PATH="$PROJECT" \
+  NDK_OUT="$OUT/obj" \
+  NDK_LIBS_OUT="$OUT/libs" \
   NDK_DEBUG="$NDK_DEBUG" \
   APP_OPTIM="$APP_OPTIM" \
   -j"$NPROC" \
   V="${VERBOSE_BUILD:-0}"
 
-if [[ ! -f "$ANDROID_PROJECT/libs/armeabi-v7a/libminecraftpe.so" ]]; then
-  echo "error: expected Android shared library was not produced" >&2
-  exit 1
-fi
+for abi in armeabi-v7a arm64-v8a; do
+  if [[ ! -f "$OUT/libs/$abi/libminecraftpe.so" ]]; then
+    echo "error: missing native library for $abi" >&2
+    exit 1
+  fi
+done
 
-echo "Android $MODE build completed"
+python3 "$ROOT/tools/package_android.py" "$MODE" --libs "$OUT/libs"

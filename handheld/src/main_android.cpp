@@ -15,35 +15,11 @@ static AppPlatform_android appPlatform;
 
 static void setupExternalPath(struct android_app* state, MAIN_CLASS* app)
 {
-    LOGI("setupExternalPath");
-
-    JNIEnv* env = state->activity->env;
-    state->activity->vm->AttachCurrentThread(&env, NULL);
-
-    if (env)
-    {
-        LOGI("Environment exists");
-    }
-    jclass clazz = env->FindClass("android/os/Environment");
-    jmethodID method = env->GetStaticMethodID(clazz, "getExternalStorageDirectory", "()Ljava/io/File;");
-    if (env->ExceptionOccurred()) {
-        env->ExceptionDescribe();
-    }
-    jobject file = env->CallStaticObjectMethod(clazz, method);
-
-    jclass fileClass = env->GetObjectClass(file);
-    jmethodID fileMethod = env->GetMethodID(fileClass, "getAbsolutePath", "()Ljava/lang/String;");
-    jobject pathString = env->CallObjectMethod(file, fileMethod);
-
-    const char* str = env->GetStringUTFChars((jstring) pathString, NULL);
-    app->externalStoragePath = str;
-	app->externalCacheStoragePath = str;
-    LOGI("%s", str);
-
-    env->ReleaseStringUTFChars((jstring)pathString, str);
-
-    // We're done, detach!
-    state->activity->vm->DetachCurrentThread();
+    const char* path = state->activity->externalDataPath;
+    if (!path || !*path)
+        path = state->activity->internalDataPath;
+    app->externalStoragePath = path;
+    app->externalCacheStoragePath = path;
 }
 
 extern "C" {

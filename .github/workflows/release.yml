@@ -4,6 +4,8 @@ permissions:
   contents: read
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       platform:
@@ -11,18 +13,14 @@ on:
         required: true
         default: both
         type: choice
-        options:
-          - both
-          - android
-          - ios
+        options: [both, android, ios]
       tag:
-        description: Release tag, or leave blank to detect it
+        description: Release tag, or leave blank to use the manifest version
         required: false
         default: ""
 
 jobs:
   detect-version:
-    name: Detect version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
@@ -38,11 +36,13 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/check_build_files.py
-          version=$(git grep -h -E '#define[[:space:]]+(MCPE_VERSION|APP_VERSION|VERSION_STRING|GAME_VERSION|CLIENT_VERSION)[[:space:]]+' -- handheld/src | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | sed -n '1p' || true)
-          if [[ -z "$version" ]]; then
-            version="0.0.0-$(git rev-parse --short HEAD)"
+          version=$(python3 -c 'import xml.etree.ElementTree as E; print(E.parse("handheld/project/android/AndroidManifest.xml").getroot().get("{http://schemas.android.com/apk/res/android}versionName"))')
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            tag="main-$GITHUB_SHA"
+            version="$version-main.${GITHUB_SHA:0:12}"
+          else
+            tag="${INPUT_TAG:-v$version}"
           fi
-          tag="${INPUT_TAG:-v$version}"
           if [[ ! "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || ! git check-ref-format "refs/tags/$tag"; then
             echo "Invalid release tag" >&2
             exit 1
@@ -51,58 +51,55 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   build-android:
-    name: Android Release
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     needs: detect-version
-    if: inputs.platform == 'android' || inputs.platform == 'both'
+    if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-legacy-ndk
-      - name: Build release
-        run: bash build_android.sh release
+      - uses: ./.github/actions/setup-android
+      - name: Build signed release APK
+        env:
+          ANDROID_VERSION_NAME: ${{ needs.detect-version.outputs.version }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          export ANDROID_VERSION_CODE=$((6006 + GITHUB_RUN_NUMBER))
+          bash build_android.sh release
       - uses: actions/upload-artifact@v7
         with:
-          name: android-release-libs
-          path: handheld/project/android/libs/**/*.so
+          name: android-release-apk
+          path: build/android/release/minecraftpe-release.apk
           if-no-files-found: error
 
   build-ios:
-    name: iOS Release
     runs-on: macos-latest
     timeout-minutes: 90
     needs: detect-version
-    if: inputs.platform == 'ios' || inputs.platform == 'both'
+    if: github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'both'
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Show Xcode version
-        run: |
-          xcodebuild -version
-          xcrun --sdk iphonesimulator --show-sdk-path
-      - name: Build release
-        run: bash build_ios.sh release
-      - name: Package iOS bundle
+      - name: Build and package simulator
         run: |
           set -euo pipefail
+          bash build_ios.sh release
           products="build/ios/Build/Products/Release-iphonesimulator"
           test -d "$products/minecraftpe.app"
           ditto -c -k --sequesterRsrc "$products" "$RUNNER_TEMP/ios-build.zip"
-
-      - name: Upload iOS build
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-release-build
           path: ${{ runner.temp }}/ios-build.zip
           if-no-files-found: error
 
   create-release:
-    name: Create GitHub release
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     permissions:
       contents: write
     needs: [detect-version, build-android, build-ios]
@@ -112,45 +109,33 @@ jobs:
       (needs.build-ios.result == 'success' || needs.build-ios.result == 'skipped') &&
       (needs.build-android.result == 'success' || needs.build-ios.result == 'success')
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Download Android libraries
+      - name: Download Android APK
         if: needs.build-android.result == 'success'
         uses: actions/download-artifact@v8
         with:
-          name: android-release-libs
-          path: dist/android-libs
+          name: android-release-apk
+          path: release-out
       - name: Download iOS bundle
         if: needs.build-ios.result == 'success'
         uses: actions/download-artifact@v8
         with:
           name: ios-release-build
-          path: dist/ios
-      - name: Package artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p release-out
-          if [[ -d dist/android-libs ]]; then
-            (cd dist && zip -r ../release-out/android-libs.zip android-libs)
-          fi
-          if [[ -f dist/ios/ios-build.zip ]]; then
-            cp dist/ios/ios-build.zip release-out/ios-build.zip
-          fi
-          test -n "$(ls -A release-out)"
-      - name: Create release
-        uses: softprops/action-gh-release@v3
+          path: release-out
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.detect-version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: MCPE ${{ needs.detect-version.outputs.version }}
           body: |
             Archival build of Minecraft Pocket Edition.
 
-            Android artifacts contain native libraries. iOS artifacts contain an unsigned simulator build.
+            Android includes a signed APK for armeabi-v7a and arm64-v8a. iOS contains an unsigned simulator build.
+
+            Unless a private signing key is configured, the APK uses the public development key.
 
             Commit: ${{ github.sha }}
             Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           files: release-out/*
           fail_on_unmatched_files: true
           draft: false
-          prerelease: false
+          prerelease: ${{ github.event_name == 'push' }}

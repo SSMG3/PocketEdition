@@ -37,6 +37,9 @@ class BuildScriptTests(unittest.TestCase):
     def android_fixture(self):
         jni = self.root / "handheld/project/android/jni"
         jni.mkdir(parents=True)
+        tools = self.root / "tools"
+        tools.mkdir()
+        (tools / "package_android.py").write_text("import sys\nassert '--libs' in sys.argv\n")
         for name in ("Android.mk", "Application.mk"):
             (jni / name).touch()
         ndk = self.root / "ndk"
@@ -45,10 +48,12 @@ class BuildScriptTests(unittest.TestCase):
         self.executable(ndk / "ndk-build", '''printf '%s\\n' "$@" > "$MOCK_LOG"
 if [ "${MOCK_PRODUCE:-0}" = 1 ]; then
   for arg in "$@"; do
-    case "$arg" in NDK_PROJECT_PATH=*) project=${arg#*=} ;; esac
+    case "$arg" in NDK_LIBS_OUT=*) libs=${arg#*=} ;; esac
   done
-  mkdir -p "$project/libs/armeabi-v7a"
-  touch "$project/libs/armeabi-v7a/libminecraftpe.so"
+  for abi in armeabi-v7a arm64-v8a; do
+    mkdir -p "$libs/$abi"
+    touch "$libs/$abi/libminecraftpe.so"
+  done
 fi
 ''')
 
@@ -67,7 +72,7 @@ fi
         self.android_fixture()
         result = self.run_script("build_android.sh", "debug")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("shared library", result.stderr)
+        self.assertIn("missing native library", result.stderr)
 
     def test_invalid_modes_and_missing_ndk(self):
         for name in ("build_android.sh", "build_ios.sh"):

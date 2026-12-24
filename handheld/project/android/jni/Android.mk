@@ -253,13 +253,12 @@ LOCAL_CFLAGS := -Wno-psabi $(LOCAL_CFLAGS)
 #LOCAL_CFLAGS := -DDEMO_MODE -DGLDEBUG $(LOCAL_CFLAGS)
 #LOCAL_CFLAGS := -DGLDEBUG $(LOCAL_CFLAGS)
 
+LOCAL_LDFLAGS += -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
 LOCAL_LDLIBS    := -llog -landroid -lEGL -lGLESv1_CM -lOpenSLES
 LOCAL_STATIC_LIBRARIES := RakNet
 LOCAL_WHOLE_STATIC_LIBRARIES := android_native_app_glue
 
 #LOCAL_CPP_FEATURES := exceptions
-
-TARGET_ARCH_ABI := armeabi-v7a
 
 include $(BUILD_SHARED_LIBRARY)
 
