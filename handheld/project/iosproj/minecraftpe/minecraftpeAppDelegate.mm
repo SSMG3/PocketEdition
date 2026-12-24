@@ -36,7 +36,7 @@ NSError* audioSessionError = nil;
     if (audioSessionError)
         NSLog(@"Warning; Couldn't set audio active\n");
 
-    [audioSession setDelegate:self];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(audioSessionInterrupted:) name:AVAudioSessionInterruptionNotification object:audioSession];
 
     audioSessionSoundCategory = AVAudioSessionCategoryAmbient;
     audioSessionError = nil;
@@ -122,6 +122,7 @@ NSError* audioSessionError = nil;
 
 - (void)dealloc
 {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
     [_window release];
     [_viewController release];
     [super dealloc];
@@ -139,6 +140,7 @@ NSError* audioSessionError = nil;
 - (void)setAudioEnabled:(BOOL)status {
     //NSLog(@"set-audio-enabled: :%d %@\n", status, [NSThread currentThread]);
 
+    audioSessionError = nil;
     if(status) {
         NSLog(@"INFO - SoundManager: OpenAL Active");
         // Set the AudioSession AudioCategory to what has been defined in soundCategory
@@ -149,6 +151,7 @@ NSError* audioSessionError = nil;
         }
         
         // Set the audio session state to true and report any errors
+		audioSessionError = nil;
 		[audioSession setActive:YES error:&audioSessionError];
 		if (audioSessionError) {
             NSLog(@"ERROR - SoundManager: Unable to set the audio session state to YES with error: %@\n", audioSessionError);
@@ -168,13 +171,17 @@ NSError* audioSessionError = nil;
     [_viewController setAudioEnabled:status];
 }
 
-- (void)beginInterruption {
-    //NSLog(@"beginInterruption\n");
-    [self setAudioEnabled:NO];
-}
-- (void)endInterruption {
-    //NSLog(@"endInterruption\n");
-    [self setAudioEnabled:YES];
+- (void)audioSessionInterrupted:(NSNotification *)notification {
+    if (![NSThread isMainThread]) {
+        [self performSelectorOnMainThread:@selector(audioSessionInterrupted:) withObject:notification waitUntilDone:NO];
+        return;
+    }
+    NSNumber *type = [[notification userInfo] objectForKey:AVAudioSessionInterruptionTypeKey];
+    if (!type) return;
+    if ([type unsignedIntegerValue] == AVAudioSessionInterruptionTypeBegan)
+        [self setAudioEnabled:NO];
+    else if ([type unsignedIntegerValue] == AVAudioSessionInterruptionTypeEnded)
+        [self setAudioEnabled:YES];
 }
 
 @end

@@ -38,7 +38,7 @@ static void setupExternalPath(struct android_app* state, MAIN_CLASS* app)
     const char* str = env->GetStringUTFChars((jstring) pathString, NULL);
     app->externalStoragePath = str;
 	app->externalCacheStoragePath = str;
-    LOGI(str);
+    LOGI("%s", str);
 
     env->ReleaseStringUTFChars((jstring)pathString, str);
 
@@ -53,14 +53,14 @@ JNIEXPORT jint JNICALL
 		pthread_mutex_init(&g_activityMutex, 0);
 		pthread_mutex_lock(&g_activityMutex);
 
-		LOGI("Entering OnLoad %d\n", pthread_self());
+		LOGI("Entering OnLoad %lu\n", (unsigned long)pthread_self());
 		return appPlatform.init(vm);
 	}
 
 	// Register/save a reference to the java main activity instance
 	JNIEXPORT void JNICALL
 	Java_com_mojang_minecraftpe_MainActivity_nativeRegisterThis(JNIEnv* env, jobject clazz) {
-		LOGI("@RegisterThis %d\n", pthread_self());
+		LOGI("@RegisterThis %lu\n", (unsigned long)pthread_self());
 		g_pActivity = (jobject)env->NewGlobalRef( clazz );
 
 		pthread_mutex_unlock(&g_activityMutex);
@@ -69,7 +69,7 @@ JNIEXPORT jint JNICALL
 	// Unregister/delete the reference to the java main activity instance
 	JNIEXPORT void JNICALL
 	Java_com_mojang_minecraftpe_MainActivity_nativeUnregisterThis(JNIEnv* env, jobject clazz) {
-		LOGI("@UnregisterThis %d\n", pthread_self());
+		LOGI("@UnregisterThis %lu\n", (unsigned long)pthread_self());
 		env->DeleteGlobalRef( g_pActivity ); 
 		g_pActivity = 0;
 
@@ -104,9 +104,6 @@ void
 android_main( struct android_app* state )
 {
     struct ENGINE engine;
-
-    // Make sure glue isn't stripped.
-    app_dummy();
 
     memset( (void*)&engine, 0, sizeof(engine) );
     state->userData     = (void*)&engine;
@@ -150,7 +147,7 @@ android_main( struct android_app* state )
         int events;
         struct android_poll_source* source;
 		
-        while( (ident = ALooper_pollAll( 0, NULL, &events, (void**)&source) ) >= 0 )
+        while( (ident = ALooper_pollOnce( 0, NULL, &events, (void**)&source) ) >= 0 )
         {
             // Process this event.
             // This will call the function pointer android_app::onInputEvent() which in our case is

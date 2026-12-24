@@ -190,7 +190,7 @@ public:
     // Stuff that should only be written once, e.g. device specs
     // @note: This is called after instance is set, BUT this will
     //        be rewritten later on anyway
-    int initConsts() {
+    void initConsts() {
 
         JVMAttacher ta(_vm);
         JNIEnv* env = ta.getEnv();
@@ -555,7 +555,7 @@ public:
 
     static __inline bool isSquare(int n) {
         int L = n & 0xf;
-        if ((1 << L) & 0x213 == 0) return false;
+        if (((1 << L) & 0x213) == 0) return false;
 
         int t = (int) sqrt((double) n) + 0.5;
         return t*t == n;

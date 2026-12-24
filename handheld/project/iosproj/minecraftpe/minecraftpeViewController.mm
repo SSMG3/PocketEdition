@@ -58,6 +58,7 @@ static NSThread* lastThread = nil;
 
 - (void)awakeFromNib
 {
+    [super awakeFromNib];
     EAGLContext *aContext = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES1];
     
     if (!aContext)
@@ -189,7 +190,15 @@ static NSThread* lastThread = nil;
 {
     if (!animating) {
         CADisplayLink *aDisplayLink = [[UIScreen mainScreen] displayLinkWithTarget:self selector:@selector(drawFrame)];
-        [aDisplayLink setFrameInterval:animationFrameInterval];
+        NSInteger fps = MAX(1, [UIScreen mainScreen].maximumFramesPerSecond / animationFrameInterval);
+        if (@available(iOS 15.0, *)) {
+            aDisplayLink.preferredFrameRateRange = CAFrameRateRangeMake(fps, fps, fps);
+        } else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+            aDisplayLink.preferredFramesPerSecond = fps;
+#pragma clang diagnostic pop
+        }
         [aDisplayLink addToRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
         self.displayLink = aDisplayLink;
 
@@ -399,7 +408,7 @@ static NSThread* lastThread = nil;
         _dialogResultStrings = [_dialog getUserInput];
     }
     //NSLog(@"Close@vc: %p %d\n", _dialog, _dialogResultStatus);
-    [_dialog dismissModalViewControllerAnimated:YES];
+    [_dialog dismissViewControllerAnimated:YES completion:nil];
 
     [_dialog release];
      _dialog = nil;
@@ -415,7 +424,7 @@ static NSThread* lastThread = nil;
         BOOL isIphone5 = (width == 568);
         NSString* xib = isIpad ? @"CreateNewWorld_ipad" : (isIphone5? @"CreateNewWorld_iphone5" : @"CreateNewWorld_iphone");
         _dialog = [[CreateNewWorldViewController alloc] initWithNibName:xib bundle:[NSBundle mainBundle]];
-        [self presentModalViewController:_dialog animated:YES];
+        [self presentViewController:_dialog animated:YES completion:nil];
         [self initDialog];
         //NSLog(@"--- %p %p\n", _dialog, [self view]);
         //[_dialog addToView:[self view]];
@@ -428,7 +437,7 @@ static NSThread* lastThread = nil;
         UINavigationController *aNavController = [[UINavigationController alloc] initWithRootViewController:self.appSettingsViewController];
         [self.appSettingsViewController setShowCreditsFooter:NO];
         self.appSettingsViewController.showDoneButton = YES;
-        [self presentModalViewController:aNavController animated:YES];
+        [self presentViewController:aNavController animated:YES completion:nil];
 #ifdef APPLE_DEMO_PROMOTION
         [appSettingsViewController setEnabled:NO forKey:[NSString stringWithUTF8String:OptionStrings::Multiplayer_ServerVisible]];
         [appSettingsViewController setEnabled:NO forKey:[NSString stringWithUTF8String:OptionStrings::Multiplayer_Username]];
@@ -447,7 +456,7 @@ static NSThread* lastThread = nil;
         BOOL isIphone5 = (width == 568);
         NSString* xib = isIpad ? @"RenameMPWorld_ipad" : (isIphone5? @"RenameMPWorld_iphone5" : @"RenameMPWorld_iphone");
         _dialog = [[RenameMPWorldViewController alloc] initWithNibName:xib bundle:[NSBundle mainBundle]];
-        [self presentModalViewController:_dialog animated:YES];
+        [self presentViewController:_dialog animated:YES completion:nil];
         [self initDialog];
         //NSLog(@"--- %p %p\n", _dialog, [self view]);
         //[_dialog addToView:[self view]];
@@ -476,7 +485,7 @@ static NSThread* lastThread = nil;
 NSString* DefaultUsername = @"Stevie";
 
 - (void)settingsViewControllerDidEnd:(IASKAppSettingsViewController*)sender {
-    [self dismissModalViewControllerAnimated:YES];
+    [self dismissViewControllerAnimated:YES completion:nil];
 
     NSString* Key = [[NSString alloc] initWithUTF8String:OptionStrings::Multiplayer_Username];
     NSString* username = [[NSUserDefaults standardUserDefaults] objectForKey:Key];

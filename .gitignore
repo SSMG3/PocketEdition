@@ -1,0 +1,7 @@
+build/
+android-ndk-r10e/
+handheld/project/android/obj/
+handheld/project/android/libs/
+release-out/
+__pycache__/
+*.pyc

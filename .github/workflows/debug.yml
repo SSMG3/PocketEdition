@@ -1,14 +1,15 @@
-# Runners: standard GitHub-hosted images only. Android uses ubuntu-22.04 for NDK r10e compatibility;
-# iOS uses macos-latest for the largest runner pool (avoids long queues on version-pinned macOS).
 name: Debug Build
+
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
     inputs:
       platform:
-        description: "Platform to build"
+        description: Platform to build
         required: true
-        default: "both"
+        default: both
         type: choice
         options:
           - both
@@ -16,126 +17,48 @@ on:
           - ios
 
 jobs:
-
   source-scan:
-    name: Source Scan
+    name: Validate build files
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Check required build files
-        run: |
-          MISSING=0
-          for F in handheld/project/android/jni/Android.mk handheld/project/android/jni/Application.mk; do
-            if [ -f "$F" ]; then
-              echo "FOUND   $F"
-            else
-              echo "MISSING $F"
-              MISSING=1
-            fi
-          done
-          exit $MISSING
-
-      - name: Print Application.mk
-        run: |
-          if [ -f handheld/project/android/jni/Application.mk ]; then
-            cat handheld/project/android/jni/Application.mk
-            echo ""
-            # Warn if APP_STL is set to a modern value that NDK r10e won't have
-            if grep -qE 'APP_STL\s*:=\s*(c\+\+_static|c\+\+_shared|libc\+\+)' \
-                handheld/project/android/jni/Application.mk; then
-              echo "WARNING: APP_STL is set to a modern STL. This source requires stlport_static."
-              echo "         Change APP_STL to stlport_static in Application.mk."
-            fi
-          fi
-
-      - name: Source file counts
-        run: |
-          find handheld/project/ tools/ -not -path "*/.git/*" \
-            -regex ".*\.\(cpp\|cc\|c\|h\|hpp\|m\|mm\|java\)$" 2>/dev/null \
-            | awk -F. '{print $NF}' | sort | uniq -c | sort -rn
-
-      - name: Version defines
-        run: |
-          grep -rn --include="*.h" --include="*.hpp" --include="*.cpp" \
-            -E '#define[[:space:]]+(MCPE_VERSION|APP_VERSION|VERSION_STRING|GAME_VERSION|CLIENT_VERSION)' \
-            handheld/ 2>/dev/null || echo "none found"
-
-      - name: Debug log macro usage (first 30 matches)
-        run: |
-          grep -rn --include="*.h" --include="*.cpp" \
-            -E '\b(LOG|LOGD|LOGI|LOGE|LOGW|LOG_DEBUG|assert\s*\(|_DEBUG)\b' \
-            handheld/project/android/jni/ 2>/dev/null | head -30 || echo "none found"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n build_android.sh
+          bash -n build_ios.sh
+          python3 tools/check_build_files.py
+          python3 -m unittest discover -s tools -p 'test_build_scripts.py'
 
   build-android-debug:
-    name: Android Debug (NDK r10e / GCC 4.8)
+    name: Android Debug
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     needs: source-scan
     if: inputs.platform == 'android' || inputs.platform == 'both'
-
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
         with:
-          java-version: '8'
-          distribution: 'temurin'
-
-      - uses: actions/cache@v4
-        id: ndk-cache
-        with:
-          path: android-ndk-r10e
-          key: ${{ runner.os }}-android-ndk-r10e-linux-x86_64-v1
-
-      - name: Download and extract NDK r10e
-        if: steps.ndk-cache.outputs.cache-hit != 'true'
-        run: |
-          set -e
-          curl -fL \
-            --retry 5 --retry-delay 15 --retry-all-errors \
-            --connect-timeout 30 \
-            "https://dl.google.com/android/repository/android-ndk-r10e-linux-x86_64.zip" \
-            -o ndk-r10e.zip
-          unzip -q ndk-r10e.zip
-          rm -f ndk-r10e.zip
-
-      - name: Set ANDROID_NDK_HOME
-        run: echo "ANDROID_NDK_HOME=$GITHUB_WORKSPACE/android-ndk-r10e" >> $GITHUB_ENV
-
-      - name: Verify NDK
-        run: $ANDROID_NDK_HOME/ndk-build --version
-
-      - name: Show NDK module path (RakNet)
-        run: echo "NDK_MODULE_PATH=$GITHUB_WORKSPACE/handheld/project/lib_projects"
-
+          persist-credentials: false
+      - uses: ./.github/actions/setup-legacy-ndk
       - name: Build debug
+        run: bash build_android.sh debug
+      - name: Verify debug symbols
         run: |
-          chmod +x build_android.sh
-          ./build_android.sh debug
-
-      - name: Check symbol presence in unstripped libs
-        run: |
-          # obj/ contains the unstripped builds; libs/ contains stripped copies
-          find handheld/project/android/obj -name "*.so" 2>/dev/null | while read -r f; do
-            SYMS=$(nm "$f" 2>/dev/null | grep -c ' T ' || echo 0)
-            echo "$f  ($SYMS exported text symbols)"
-          done
-
-      # Unstripped libs from obj/ are uploaded because they contain debug symbols
-      # needed for crash symbolication. The stripped libs/ copies are also kept.
-      - name: Upload unstripped debug libs
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          lib=handheld/project/android/obj/local/armeabi-v7a/libminecraftpe.so
+          test -f "$lib"
+          nm="$ANDROID_NDK_HOME/toolchains/arm-linux-androideabi-4.8/prebuilt/linux-x86_64/bin/arm-linux-androideabi-nm"
+          "$nm" "$lib" > "$RUNNER_TEMP/android-symbols.txt"
+          grep -q ' T ' "$RUNNER_TEMP/android-symbols.txt"
+      - uses: actions/upload-artifact@v7
         with:
           name: android-debug-unstripped-${{ github.run_number }}
           path: handheld/project/android/obj/**/*.so
           retention-days: 7
           if-no-files-found: error
-
-      - name: Upload stripped debug libs
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-debug-libs-${{ github.run_number }}
           path: handheld/project/android/libs/**/*.so
@@ -143,64 +66,51 @@ jobs:
           if-no-files-found: error
 
   build-ios-debug:
-    name: iOS Debug (Xcode)
+    name: iOS Debug
     runs-on: macos-latest
     timeout-minutes: 90
     needs: source-scan
     if: inputs.platform == 'ios' || inputs.platform == 'both'
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Xcode and SDK
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Show Xcode version
         run: |
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-path
-          uname -m
-
-      - name: Locate Xcode project
-        run: |
-          XCPROJ=$(find . -name "*.xcodeproj" -not -path "*/.git/*" | head -1)
-          if [ -z "$XCPROJ" ]; then
-            echo "ERROR: No .xcodeproj found."
-            exit 1
-          fi
-          echo "Found: $XCPROJ"
-
       - name: Build debug
+        run: bash build_ios.sh debug
+      - name: Package iOS bundle
         run: |
-          chmod +x build_ios.sh
-          ./build_ios.sh debug
+          set -euo pipefail
+          products="build/ios/Build/Products/Debug-iphonesimulator"
+          test -d "$products/minecraftpe.app"
+          ditto -c -k --sequesterRsrc "$products" "$RUNNER_TEMP/ios-build.zip"
 
-      # dSYM bundles are uploaded alongside the .app for crash symbolication
-      - name: Upload iOS debug build and dSYM
-        uses: actions/upload-artifact@v4
+      - name: Upload iOS build
+        uses: actions/upload-artifact@v7
         with:
           name: ios-debug-build-${{ github.run_number }}
-          path: build/ios/Build/Products/Debug-iphonesimulator/
-          retention-days: 7
+          path: ${{ runner.temp }}/ios-build.zip
           if-no-files-found: error
 
   summary:
     name: Summary
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     needs: [build-android-debug, build-ios-debug]
     if: always()
-
     steps:
-      - name: Write job summary
+      - name: Write results
+        env:
+          ANDROID_RESULT: ${{ needs.build-android-debug.result }}
+          IOS_RESULT: ${{ needs.build-ios-debug.result }}
         run: |
-          android="${{ needs.build-android-debug.result }}"
-          ios="${{ needs.build-ios-debug.result }}"
-
           {
-            echo "## Debug Build Results"
+            echo "## Debug build results"
             echo ""
             echo "| Platform | Result |"
             echo "|----------|--------|"
-            echo "| Android (NDK r10e / GCC 4.8) | $android |"
-            echo "| iOS (Xcode / iphonesimulator) | $ios |"
-            echo ""
-            echo "Commit: \`${{ github.sha }}\`"
-          } >> $GITHUB_STEP_SUMMARY
+            echo "| Android | $ANDROID_RESULT |"
+            echo "| iOS | $IOS_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"

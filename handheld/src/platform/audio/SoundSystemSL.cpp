@@ -197,7 +197,7 @@ void SoundSystemSL::playAt( const SoundDesc& sound, float x, float y, float z, f
 bool SoundSystemSL::checkErr( SLresult res )
 {
 	if ( res != SL_RESULT_SUCCESS ) {
-		LOGI("OpenSL error: %d\n", res);
+		LOGI("OpenSL error: %lu\n", (unsigned long)res);
 		return true;
 	}
 	return false;

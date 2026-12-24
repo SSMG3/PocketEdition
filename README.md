@@ -3,59 +3,55 @@
 This repository contains the archived source code for a 2013 version of Minecraft: Pocket Edition. The source code comes from the February 28th, 2026 Minecraft LCE source code leak. It includes platform-specific code for both Android and iOS, offering a historical snapshot of the game's development during that era.
 
 > [!NOTE]
-> From now on, i will accept pull requests aiming to improve the code, as long as they are correct, and thourough.
+> From now on, i will accept pull requests aiming to improve the code, as long as they are correct, and thorough.
 
 ## Current State
 *   **Core Source Code:** Present, covering the main game logic (`/handheld` directory).
 *   **Platform Support:** Contains both Android and iOS specific code.
-*   **Build System:** Basic build scripts are provided, but are a **work in progress (WIP)**.
-*   **CIs:** Initial CI configuration is present (`.github/workflows/debug.yml`) but is also a **WIP** and may not successfully build the project.
+*   **Build System:** Scripts build Android native libraries and iOS simulator products.
+*   **CI:** Debug and release workflows are available in `.github/workflows/`.
 
-## Getting Started
+## Building
 
-Attempting to build this project requires setting up a legacy development environment. The instructions below are basic and do not guarantee a path to a working binary.
+The scripts build native Android libraries and an unsigned iOS simulator app. They do not produce an APK or an installable device build.
 
-### Prerequisites
+### Android
 
-The exact toolchain versions from 2013 are ideal but may be difficult to obtain. You will likely need:
+Install Android NDK r10e. The project uses GCC 4.8, STLport and the android-9 platform, which newer NDK releases do not provide. Set `ANDROID_NDK_HOME` to the extracted NDK directory, then run
 
-*   **For Android:**
-    *   A legacy Android SDK (recommended: API 14 to 19, check source for better info)
-    *   A legacy Android NDK. (recommended: r9 or r10, check source for better info)
-    *   Apache Ant for building.
-*   **For iOS:**
-    *   A macOS system with an older version of Xcode (e.g., Xcode 4 or 5) capable of targeting iOS 6 or 7.
-    *   The iOS SDKs that shipped with that Xcode version.
+```bash
+export ANDROID_NDK_HOME=/path/to/android-ndk-r10e
+bash build_android.sh debug
+bash build_android.sh release
+```
 
-### Building
+The libraries are written to `handheld/project/android/libs/armeabi-v7a/`. Unstripped libraries are under `handheld/project/android/obj/local/armeabi-v7a/`. Set `BUILD_JOBS` to limit parallel compilation or `VERBOSE_BUILD=1` for full compiler commands.
 
-The root of the repository contains platform-specific build scripts. These scripts are the primary entry point for attempting a build.
+### iOS
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/SSMGAlt/PocketEdition.git
-    cd PocketEdition
-    ```
+Use macOS with Xcode and an installed iOS simulator SDK. The script selects the host architecture and targets iOS 12 or later.
 
-2.  **Attempt an Android build:**
-    The `build_android.sh` script is intended to initiate the Android build process. You may need to edit it to set the correct paths for your legacy Android SDK/NDK.
-    ```bash
-    # Make the script executable
-    chmod +x build_android.sh
-    # Run the script (expect errors related to the WIP build system)
-    ./build_android.sh
-    ```
+```bash
+bash build_ios.sh debug
+bash build_ios.sh release
+```
 
-3.  **Attempt an iOS build:**
-    Similarly, `build_ios.sh` is provided for iOS. This would typically need to be run on a macOS system with the legacy Xcode environment configured.
-    ```bash
-    chmod +x build_ios.sh
-    ./build_ios.sh
-    ```
+Products are written to `build/ios/Build/Products/` under the configuration and simulator platform directory. The project still uses OpenGL ES, which Apple has deprecated. The iOS prefix header silences the OpenGL ES deprecation diagnostics for this legacy renderer.
 
-> [!NOTE]
-> These build scripts are not yet complete. They represent the initial structure and will likely fail due to unresolved paths, missing dependencies, or incomplete build configurations. Contributions to fix and complete the build process are welcome.
-> And please read the instructions inside the build scripts, it will save you a bit of time.
+### CI and validation
+
+The Debug Build and Release workflows are available through GitHub Actions workflow dispatch. Select Android, iOS or both. The release workflow publishes a GitHub release after the selected builds succeed.
+
+To check the Android source paths and run the script tests locally, use
+
+```bash
+python3 tools/check_build_files.py
+python3 -m unittest discover -s tools -p 'test_build_scripts.py'
+bash -n build_android.sh
+bash -n build_ios.sh
+```
+
+The script tests use mock toolchains and require a POSIX environment with Bash. Full builds require the platform toolchains described above.
 
 ## Repository Structure
 

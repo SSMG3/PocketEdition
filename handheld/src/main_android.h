@@ -323,6 +323,7 @@ handle_xperia_input( struct android_app* app, AInputEvent* event )
         }
         return 1;
     }
+    return 0;
 }
 static int convertAndroidKeyCodeToWindowsKeyCode(int keyCode) {
 	switch(keyCode) {
