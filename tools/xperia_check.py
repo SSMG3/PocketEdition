@@ -94,7 +94,7 @@ def testMetaData(root):
 def testRealLicenseCheck(root):
     import os
     p, mfn = os.path.split(fn)
-    srcfn = os.path.join(p, "src/com/mojang/minecraftpe/MainActivity.java")
+    srcfn = os.path.join(p, "src/com/mojang/minecraftpe/old/MainActivity.java")
     s = file(srcfn, 'r').read()
     x = s.find("new VerizonLicenseThread")
     if x < 0: return False

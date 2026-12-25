@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        required: true
+        default: both
+        type: choice
+        options: [both, android, ios]
+      tag:
+        description: Release tag, or leave blank for the manifest version
+        required: false
+        default: ""
+
+jobs:
+  detect-version:
+    runs-on: self-hosted
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      tag: ${{ steps.metadata.outputs.tag }}
+      code: ${{ steps.metadata.outputs.code }}
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Determine release version
+        id: metadata
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          python3 tools/check_build_files.py
+          python3 tools/forgejo_ci.py metadata
+
+  build-android:
+    runs-on: self-hosted
+    timeout-minutes: 120
+    needs: detect-version
+    if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build signed release APK
+        env:
+          ANDROID_VERSION_NAME: ${{ needs.detect-version.outputs.version }}
+          ANDROID_VERSION_CODE: ${{ needs.detect-version.outputs.code }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash build_android.sh release
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: android-release-apk
+          path: build/android/release/minecraftpe-release.apk
+          if-no-files-found: error
+
+  build-ios:
+    runs-on: self-hosted
+    timeout-minutes: 150
+    needs: detect-version
+    if: github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'both'
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build iOS simulator on Codemagic
+        env:
+          CODEMAGIC_APP_ID: ${{ secrets.CODEMAGIC_APP_ID }}
+          CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+        run: python3 tools/forgejo_ci.py ios release
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: ios-release-build
+          path: build/ci/ios-build.zip
+          if-no-files-found: error
+
+  create-release:
+    runs-on: self-hosted
+    needs: [detect-version, build-android, build-ios]
+    if: |
+      always() && needs.detect-version.result == 'success' &&
+      (needs.build-android.result == 'success' || needs.build-android.result == 'skipped') &&
+      (needs.build-ios.result == 'success' || needs.build-ios.result == 'skipped') &&
+      (needs.build-android.result == 'success' || needs.build-ios.result == 'success')
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download Android APK
+        if: needs.build-android.result == 'success'
+        uses: https://code.forgejo.org/forgejo/download-artifact@v4
+        with:
+          name: android-release-apk
+          path: release-out
+      - name: Download iOS archive
+        if: needs.build-ios.result == 'success'
+        uses: https://code.forgejo.org/forgejo/download-artifact@v4
+        with:
+          name: ios-release-build
+          path: release-out
+      - name: Publish Forgejo release
+        env:
+          FORGEJO_RELEASE_TOKEN: ${{ secrets.FORGEJO_RELEASE_TOKEN }}
+          RELEASE_TAG: ${{ needs.detect-version.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.detect-version.outputs.version }}
+          ANDROID_RESULT: ${{ needs.build-android.result }}
+          IOS_RESULT: ${{ needs.build-ios.result }}
+        run: |
+          set -euo pipefail
+          files=()
+          if [[ "$ANDROID_RESULT" == success ]]; then
+            files+=(release-out/minecraftpe-release.apk)
+          fi
+          if [[ "$IOS_RESULT" == success ]]; then
+            files+=(release-out/ios-build.zip)
+          fi
+          python3 tools/forgejo_ci.py release --tag "$RELEASE_TAG" --version "$RELEASE_VERSION" "${files[@]}"

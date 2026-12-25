@@ -75,8 +75,8 @@ def main():
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     sdk = Path(os.environ.get("ANDROID_SDK_ROOT") or os.environ["ANDROID_HOME"])
-    tools = sdk / "build-tools/35.0.0"
-    android_jar = sdk / "platforms/android-35/android.jar"
+    tools = sdk / "build-tools/36.0.0"
+    android_jar = sdk / "platforms/android-37.0/android.jar"
     if not android_jar.is_file():
         raise FileNotFoundError(android_jar)
     aapt2 = executable(tools, "aapt2")
@@ -111,10 +111,10 @@ def main():
         source = PROJECT / "src"
         run([javac, "-source", "8", "-target", "8", "-bootclasspath", android_jar,
              "-encoding", "UTF-8", "-sourcepath", source, "-d", classes,
-             generated / "com/mojang/minecraftpe/R.java",
-             source / "com/mojang/minecraftpe/MainActivity.java",
-             source / "com/mojang/minecraftpe/MainMenuOptionsActivity.java",
-             source / "com/mojang/minecraftpe/GameModeButton.java",
+             generated / "com/mojang/minecraftpe/old/R.java",
+             source / "com/mojang/minecraftpe/old/MainActivity.java",
+             source / "com/mojang/minecraftpe/old/MainMenuOptionsActivity.java",
+             source / "com/mojang/minecraftpe/old/GameModeButton.java",
              source / "com/mojang/android/EditTextAscii.java",
              source / "com/mojang/android/preferences/SliderPreference.java"])
         classes_jar = work / "classes.jar"

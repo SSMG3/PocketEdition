@@ -1,8 +1,5 @@
 name: Debug Build
 
-permissions:
-  contents: read
-
 on:
   push:
     branches: [main]
@@ -17,56 +14,52 @@ on:
 
 jobs:
   source-scan:
-    name: Validate build files
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v6
+      - uses: https://data.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
+      - name: Validate build files
+        run: |
           bash -n build_android.sh
           bash -n build_ios.sh
+          bash -n tools/package_ios.sh
           python3 tools/check_build_files.py
           python3 -m unittest discover -s tools -p 'test_*.py'
 
   build-android:
-    runs-on: ubuntu-22.04
+    runs-on: self-hosted
     timeout-minutes: 120
     needs: source-scan
     if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
     steps:
-      - uses: actions/checkout@v6
+      - uses: https://data.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-android
       - name: Build debug APK
         run: bash build_android.sh debug
-      - uses: actions/upload-artifact@v7
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
         with:
           name: android-debug-apk-${{ github.run_number }}
           path: build/android/debug/minecraftpe-debug.apk
           if-no-files-found: error
-          retention-days: 7
 
   build-ios:
-    runs-on: macos-latest
-    timeout-minutes: 90
+    runs-on: self-hosted
+    timeout-minutes: 150
     needs: source-scan
     if: github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'both'
     steps:
-      - uses: actions/checkout@v6
+      - uses: https://data.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build and package simulator
-        run: |
-          set -euo pipefail
-          bash build_ios.sh debug
-          products="build/ios/Build/Products/Debug-iphonesimulator"
-          test -d "$products/minecraftpe.app"
-          ditto -c -k --sequesterRsrc "$products" "$RUNNER_TEMP/ios-build.zip"
-      - uses: actions/upload-artifact@v7
+      - name: Build iOS simulator on Codemagic
+        env:
+          CODEMAGIC_APP_ID: ${{ secrets.CODEMAGIC_APP_ID }}
+          CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+        run: python3 tools/forgejo_ci.py ios debug
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
         with:
           name: ios-debug-build-${{ github.run_number }}
-          path: ${{ runner.temp }}/ios-build.zip
+          path: build/ci/ios-debug-build.zip
           if-no-files-found: error
-          retention-days: 7

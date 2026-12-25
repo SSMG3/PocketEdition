@@ -1,7 +1,7 @@
-package com.mojang.minecraftpe;
+package com.mojang.minecraftpe.old;
 
 import com.mojang.android.StringValue;
-import com.mojang.minecraftpe.R;
+import com.mojang.minecraftpe.old.R;
 
 import android.content.Context;
 import android.util.AttributeSet;

@@ -1,4 +1,4 @@
-package com.mojang.minecraftpe;
+package com.mojang.minecraftpe.old;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -33,6 +33,7 @@ import android.graphics.Bitmap.CompressFormat;
 import android.graphics.BitmapFactory;
 import android.media.AudioManager;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Vibrator;
 import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
@@ -48,7 +49,7 @@ import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import com.mojang.minecraftpe.R;
+import com.mojang.minecraftpe.old.R;
 
 public class MainActivity extends NativeActivity {
 	private boolean _isTouchscreen = true;
@@ -61,6 +62,10 @@ public class MainActivity extends NativeActivity {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         super.onCreate(savedInstanceState);
         nativeRegisterThis();
+        if (Build.VERSION.SDK_INT >= 37 && savedInstanceState == null
+                && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] { "android.permission.ACCESS_LOCAL_NETWORK" }, 1);
+        }
     }
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {

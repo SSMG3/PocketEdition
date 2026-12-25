@@ -1,0 +1,40 @@
+workflows:
+  ios-debug:
+    name: iOS Debug Simulator
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+    scripts:
+      - name: Select requested commit
+        script: |
+          set -euo pipefail
+          if [[ -n "${EXPECTED_COMMIT:-}" ]]; then
+            [[ "$EXPECTED_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]
+            git cat-file -e "$EXPECTED_COMMIT^{commit}" 2>/dev/null || git fetch origin "$EXPECTED_COMMIT"
+            git checkout --detach "$EXPECTED_COMMIT"
+          fi
+      - name: Build simulator
+        script: bash tools/package_ios.sh debug
+    artifacts:
+      - build/ci/ios-debug-build.zip
+
+  ios-release:
+    name: iOS Release Simulator
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+    scripts:
+      - name: Select requested commit
+        script: |
+          set -euo pipefail
+          if [[ -n "${EXPECTED_COMMIT:-}" ]]; then
+            [[ "$EXPECTED_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]
+            git cat-file -e "$EXPECTED_COMMIT^{commit}" 2>/dev/null || git fetch origin "$EXPECTED_COMMIT"
+            git checkout --detach "$EXPECTED_COMMIT"
+          fi
+      - name: Build simulator
+        script: bash tools/package_ios.sh release
+    artifacts:
+      - build/ci/ios-build.zip
