@@ -48,7 +48,6 @@ import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.view.inputmethod.*;
 import com.mojang.minecraftpe.R;
 
 public class MainActivity extends NativeActivity {
@@ -467,8 +466,6 @@ public class MainActivity extends NativeActivity {
 	    for (String s : _userInputText) System.out.println("js: " + s);
 
 	    _userInputStatus = 1;
-	    InputMethodManager inputManager = (InputMethodManager)getSystemService("input_method");
-        boolean result = inputManager.showSoftInput(this.getCurrentFocus(), InputMethodManager.SHOW_IMPLICIT);
 	}
     
     protected void onStart() {
