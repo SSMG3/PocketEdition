@@ -113,7 +113,10 @@ def main():
              "-encoding", "UTF-8", "-sourcepath", source, "-d", classes,
              generated / "com/mojang/minecraftpe/R.java",
              source / "com/mojang/minecraftpe/MainActivity.java",
-             source / "com/mojang/minecraftpe/MainMenuOptionsActivity.java"])
+             source / "com/mojang/minecraftpe/MainMenuOptionsActivity.java",
+             source / "com/mojang/minecraftpe/GameModeButton.java",
+             source / "com/mojang/android/EditTextAscii.java",
+             source / "com/mojang/android/preferences/SliderPreference.java"])
         classes_jar = work / "classes.jar"
         with zipfile.ZipFile(classes_jar, "w", zipfile.ZIP_DEFLATED) as archive:
             for file in sorted(classes.rglob("*.class")):
