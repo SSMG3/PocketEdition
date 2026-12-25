@@ -12,6 +12,7 @@
 
 
 	CThread::CThread( pthread_fn threadFunc, void* threadParam )
+		: m_started(false)
 	{
 	#ifdef WIN32
 		mp_threadFunc = (LPTHREAD_START_ROUTINE) threadFunc;
@@ -24,18 +25,17 @@
 			NULL,               // creation flags
 			&m_threadID        // pointer to receive thread ID
 		);
+		m_started = m_threadHandle != NULL;
 	#endif
 	#if defined(LINUX) || defined(ANDROID) || defined(__APPLE__) || defined(POSIX)
 		mp_threadFunc = (pthread_fn)threadFunc;
 
-		pthread_attr_init(&m_attributes);
-		pthread_attr_setdetachstate( &m_attributes, PTHREAD_CREATE_DETACHED );
-		/*int error =*/ pthread_create(&m_thread, &m_attributes, mp_threadFunc,threadParam);
+		m_started = pthread_create(&m_thread, NULL, mp_threadFunc, threadParam) == 0;
 	#endif
 	#ifdef MACOSX
 		mp_threadFunc = (TaskProc) threadFunc;
 	
-		MPCreateTask(
+		m_started = MPCreateTask(
 			mp_threadFunc,		// pointer to thread function
 			threadParam,		// argument for new thread
 			0,					// initial thread stack size
@@ -44,7 +44,7 @@
 			NULL,				// termination param 2
 			0,					// task options
 			&m_threadID			// pointer to receive task ID
-		);
+		) == noErr;
 	#endif
 	}
 	
@@ -61,11 +61,10 @@
 	CThread::~CThread()
 	{
 	#ifdef WIN32
-		TerminateThread(m_threadHandle, 0);
+		if (m_started) TerminateThread(m_threadHandle, 0);
 	#endif
 	#if defined(LINUX) || defined(ANDROID) || defined(__APPLE__) || defined(POSIX)
-		pthread_join(m_thread, NULL);
-		pthread_attr_destroy(&m_attributes);
+		if (m_started) pthread_join(m_thread, NULL);
 	#endif
 	}
 

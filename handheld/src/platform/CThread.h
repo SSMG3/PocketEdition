@@ -29,10 +29,13 @@ typedef void *( * pthread_fn )( void * );
 		CThread( pthread_fn threadFunc, void* threadParam );
 
 		virtual ~CThread();
+
+		bool isStarted() const { return m_started; }
 		
 		static void sleep( const unsigned int millis );
 	
 	private:
+		bool m_started;
 	#ifdef WIN32
 		LPTHREAD_START_ROUTINE		mp_threadFunc;
 		DWORD						m_threadID;
@@ -41,7 +44,6 @@ typedef void *( * pthread_fn )( void * );
 	#if defined(LINUX) || defined(ANDROID) || defined(__APPLE__) || defined(POSIX)
 		pthread_fn					mp_threadFunc;
 		pthread_t					m_thread;
-		pthread_attr_t				m_attributes;
 	#endif
 	#ifdef MACOSX
 		TaskProc					mp_threadFunc;

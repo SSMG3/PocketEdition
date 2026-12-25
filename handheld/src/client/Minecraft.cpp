@@ -299,6 +299,11 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 			// "Lock"
 			isGeneratingLevel = true;
 			generateLevelThread = new CThread(Minecraft::prepareLevel_tspawn, this);
+			if (!generateLevelThread->isStarted()) {
+				delete generateLevelThread;
+				generateLevelThread = NULL;
+				generateLevel("Currently not used", level);
+			}
 		} else {
 			// Non-threaded
 			generateLevel("Currently not used", level);
