@@ -12,7 +12,8 @@ case "$MODE" in
 esac
 
 if [[ -z "${ANDROID_NDK_HOME:-}" || ! -x "$ANDROID_NDK_HOME/ndk-build" ]]; then
-  echo "error: set ANDROID_NDK_HOME to NDK 27.1.12297006" >&2
+  echo "error: ANDROID_NDK_HOME must point to an installed NDK 27.1.12297006 (ndk-build was not found)" >&2
+  echo "For Forgejo CI, configure the self-hosted runner to use the pocketedition-android:ci Docker image described in docs/forgejo-codemagic.md." >&2
   exit 1
 fi
 

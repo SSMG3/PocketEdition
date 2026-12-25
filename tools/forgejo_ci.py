@@ -70,11 +70,20 @@ def build_ios(mode):
     else:
         raise ValueError("Codemagic requires a branch or tag")
     headers = {"x-auth-token": token, "Accept": "application/json"}
-    result = request_json(
-        f"{CODEMAGIC_API}/apps/{urllib.parse.quote(app_id, safe='')}/builds",
-        "POST", headers,
-        {"workflow_id": f"ios-{mode}", **ref_arg, "environment": {"variables": {"EXPECTED_COMMIT": sha}}},
-    )
+    try:
+        result = request_json(
+            f"{CODEMAGIC_API}/apps/{urllib.parse.quote(app_id, safe='')}/builds",
+            "POST", headers,
+            {"workflow_id": f"ios-{mode}", **ref_arg, "environment": {"variables": {"EXPECTED_COMMIT": sha}}},
+        )
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            raise RuntimeError(
+                "Codemagic returned 404 when starting the build. Check that CODEMAGIC_APP_ID is the exact app ID from the Codemagic app URL, "
+                "that the app's build setup is finished and its codemagic.yaml configuration is selected, and that this repository is connected. "
+                f"The requested workflow is ios-{mode}."
+            ) from None
+        raise
     build_id = result["data"]["id"]
     print(f"Codemagic build: https://codemagic.io/app/{app_id}/build/{build_id}", flush=True)
     deadline = time.monotonic() + 7200
