@@ -36,6 +36,9 @@ jobs:
       - uses: https://data.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Install Android NDK 27.1.12297006
+        if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
+        run: bash tools/ci/install_android_ndk.sh
       - name: Build debug APK
         run: bash build_android.sh debug
       - uses: https://code.forgejo.org/forgejo/upload-artifact@v4

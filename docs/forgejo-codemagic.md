@@ -12,17 +12,9 @@ git remote set-url origin https://git.ssmg4.indevs.in/SSMG4/PocketEdition.git
 
 1. Enable Actions for `SSMG4/PocketEdition` in the repository settings.
 2. Register a Linux AMD64 Forgejo Runner with access to the repository. The workflows use the label `self-hosted`.
-3. Configure the label to use the Android build image. Build the image on the runner's Docker host with the command below.
+3. Android jobs now download NDK `27.1.12297006` into the job's temporary directory, so no repository-storage path or prebuilt Docker image setup is needed. The runner needs Bash, `curl`, `unzip`, Python 3 and outbound network access to Forgejo, the Forgejo action repositories, and `dl.google.com`.
 
-```bash
-docker build --platform linux/amd64 -f tools/ci/android.Dockerfile -t pocketedition-android:ci tools/ci
-```
-
-For a Docker runner, configure the label as `self-hosted:docker://pocketedition-android:ci`; the workflows request the `self-hosted` label. Ensure the runner uses the Docker daemon where the image was built and set `container.force_pull` to `false` for the local image. Then restart the runner so the label configuration takes effect. If your runner requires a registry, push the image to your registry and use its full name in the label. For a host runner, install the same toolchain on the host and set `ANDROID_NDK_HOME` to the NDK 27.1.12297006 directory. Follow the [runner configuration guide](https://forgejo.org/docs/latest/admin/actions/configuration/).
-
-If Android reports `set ANDROID_NDK_HOME to NDK 27.1.12297006`, the job is running outside the configured Android image or the host does not have that NDK installed. Rebuild the image after changing the Dockerfile and confirm the runner label points to the image above.
-
-The image includes JDK 17, Python, Bash, Node, Android SDK 37.0, Build Tools 36.0.0 and NDK 27.1.12297006. The runner needs network access to Forgejo, the Forgejo action repositories and Codemagic. Use a dedicated runner for trusted repository code. Avoid mounting the Docker socket into job containers.
+If the runner administrator prefers a prebuilt Android image, `tools/ci/android.Dockerfile` is still available. That image must be built on a Docker host available to the runner and mapped to the `self-hosted` label. Follow the [runner configuration guide](https://forgejo.org/docs/latest/admin/actions/configuration/). Use a dedicated runner for trusted repository code.
 
 ## Codemagic
 

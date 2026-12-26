@@ -78,10 +78,13 @@ def build_ios(mode):
         )
     except urllib.error.HTTPError as error:
         if error.code == 404:
+            details = error.read().decode("utf-8", errors="replace").strip()
+            if len(details) > 800:
+                details = details[:800] + "..."
+            detail_text = f" Codemagic response: {details}" if details else " The API response body was empty."
             raise RuntimeError(
-                "Codemagic returned 404 when starting the build. Check that CODEMAGIC_APP_ID is the exact app ID from the Codemagic app URL, "
-                "that the app's build setup is finished and its codemagic.yaml configuration is selected, and that this repository is connected. "
-                f"The requested workflow is ios-{mode}."
+                f"Codemagic returned 404 when starting workflow ios-{mode}. Check that the API token can access this app and that the "
+                f"repository URL in Codemagic matches this repository.{detail_text}"
             ) from None
         raise
     build_id = result["data"]["id"]
