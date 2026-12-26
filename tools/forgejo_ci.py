@@ -84,7 +84,8 @@ def build_ios(mode):
             detail_text = f" Codemagic response: {details}" if details else " The API response body was empty."
             raise RuntimeError(
                 f"Codemagic returned 404 when starting workflow ios-{mode}. Check that the API token can access this app and that the "
-                f"repository URL in Codemagic matches this repository.{detail_text}"
+                f"repository URL in Codemagic matches this repository. App ID sent: {app_id}. "
+                f"Endpoint: {CODEMAGIC_API}/apps/{urllib.parse.quote(app_id, safe='')}/builds.{detail_text}"
             ) from None
         raise
     build_id = result["data"]["id"]

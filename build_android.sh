@@ -13,7 +13,7 @@ esac
 
 if [[ -z "${ANDROID_NDK_HOME:-}" || ! -x "$ANDROID_NDK_HOME/ndk-build" ]]; then
   echo "error: ANDROID_NDK_HOME must point to an installed NDK 27.1.12297006 (ndk-build was not found)" >&2
-  echo "For Forgejo CI, configure the self-hosted runner to use the pocketedition-android:ci Docker image described in docs/forgejo-codemagic.md." >&2
+  echo "In Forgejo CI, check that the 'Install Android NDK 27.1.12297006' step completed and exported ANDROID_NDK_HOME." >&2
   exit 1
 fi
 

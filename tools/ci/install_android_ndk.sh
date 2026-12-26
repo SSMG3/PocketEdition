@@ -6,7 +6,7 @@ INSTALL_ROOT="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/pocketedition-android-ndk"
 NDK_HOME="$INSTALL_ROOT/$VERSION"
 
 if [[ -x "$NDK_HOME/ndk-build" ]]; then
-  printf '%s\n' "$NDK_HOME" >> "$GITHUB_ENV"
+  printf 'ANDROID_NDK_HOME=%s\n' "$NDK_HOME" >> "$GITHUB_ENV"
   exit 0
 fi
 
@@ -20,4 +20,4 @@ curl --fail --location --retry 3 --silent --show-error \
 unzip -q "$ARCHIVE" -d "$TEMP_DIR"
 mkdir -p "$INSTALL_ROOT"
 mv "$TEMP_DIR/android-ndk-r27c" "$NDK_HOME"
-printf '%s\n' "$NDK_HOME" >> "$GITHUB_ENV"
+printf 'ANDROID_NDK_HOME=%s\n' "$NDK_HOME" >> "$GITHUB_ENV"
