@@ -7,7 +7,7 @@ This repository contains the archived source code for a 2013 version of Minecraf
 
 ## Current State
 *   **Core Source Code:** Present, covering the main game logic (`/handheld` directory).
-*   **Platform Support:** Contains both Android and iOS specific code.
+*   **Platform Support:** Contains Android, iOS and WebAssembly platform code.
 *   **Build System:** Scripts build Android native libraries and iOS simulator products.
 *   **CI:** GitHub Actions builds Android and coordinates iOS simulator builds on Codemagic.
 
@@ -45,6 +45,18 @@ The included development keystore is public and intended only for testing. To si
 The Android application ID is `com.mojang.minecraftpe.old`. It installs separately from the previous package and does not inherit its app-specific saves. On Android 17, the app requests local network permission on launch when it has not been granted, to support LAN multiplayer.
 
 The unused `android_java` variant retains its legacy target SDK because it still relies on shared external storage. The maintained build and CI use `handheld/project/android`.
+
+### WebAssembly
+
+The Emscripten build packages the game images and language file, uses a WebGL canvas that fills the page, and stores worlds in browser IndexedDB. Desktop players use the keyboard and mouse; touch devices use the in-game touch controls. The Fullscreen button expands the canvas when the browser supports the Fullscreen API. Browser multiplayer is disabled because web pages cannot open the game's native UDP sockets.
+
+Install and activate Emscripten, then build with:
+
+```bash
+python3 tools/build_web.py
+```
+
+The static site is written to `build/web`. The `WebAssembly Pages` workflow builds and deploys it on pushes to `main`. In the repository's **Settings → Pages**, set the publishing source to **GitHub Actions** once. The site URL is `https://ssmg3.github.io/PocketEdition/`.
 
 ### iOS
 

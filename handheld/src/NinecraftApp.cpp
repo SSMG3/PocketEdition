@@ -290,7 +290,7 @@ bool NinecraftApp::handleBack(bool isDown)
 				pauseGame(true);
 			}
 			//leaveGame();
-			return false;
+			return true;
 		}
 		return true;
 	}
