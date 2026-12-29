@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -127,11 +128,16 @@ def publish_release(tag, version, files, prerelease):
     for path in files:
         if not path.is_file():
             raise FileNotFoundError(path)
-    server = os.environ["GITHUB_SERVER_URL"].rstrip("/")
     repo = os.environ["GITHUB_REPOSITORY"]
     sha = os.environ["GITHUB_SHA"]
-    headers = {"Authorization": "token " + os.environ["FORGEJO_RELEASE_TOKEN"], "Accept": "application/json"}
-    base = f"{server}/api/v1/repos/{repo}/releases"
+    token = os.environ["GITHUB_TOKEN"]
+    headers = {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    base = f"https://api.github.com/repos/{repo}/releases"
+    server = os.environ["GITHUB_SERVER_URL"].rstrip("/")
     body = (
         "Archival build of Minecraft Pocket Edition.\n\n"
         "Android includes a signed APK for armeabi-v7a and arm64-v8a. "
@@ -144,17 +150,13 @@ def publish_release(tag, version, files, prerelease):
         "body": body, "draft": True, "prerelease": prerelease,
     })
     release_id = release["id"]
+    upload_base = release["upload_url"].split("{", 1)[0]
     for path in files:
-        boundary = "PocketEditionUploadBoundary"
         filename = urllib.parse.quote(path.name, safe="")
-        prefix = (
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"attachment\"; "
-            f"filename=\"{filename}\"\r\nContent-Type: application/octet-stream\r\n\r\n"
-        ).encode()
-        payload = prefix + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
-        url = f"{base}/{release_id}/assets?name={filename}"
-        request = urllib.request.Request(url, data=payload, method="POST",
-            headers={**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"})
+        request = urllib.request.Request(
+            f"{upload_base}?name={filename}", data=path.read_bytes(), method="POST",
+            headers={**headers, "Content-Type": "application/octet-stream"},
+        )
         with urllib.request.urlopen(request, timeout=300) as response:
             response.read()
     request_json(f"{base}/{release_id}", "PATCH", headers, {"draft": False})

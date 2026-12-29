@@ -9,7 +9,7 @@ This repository contains the archived source code for a 2013 version of Minecraf
 *   **Core Source Code:** Present, covering the main game logic (`/handheld` directory).
 *   **Platform Support:** Contains both Android and iOS specific code.
 *   **Build System:** Scripts build Android native libraries and iOS simulator products.
-*   **CI:** Forgejo workflows are available in `.forgejo/workflows/`. Codemagic builds the iOS simulator products.
+*   **CI:** GitHub Actions builds Android and coordinates iOS simulator builds on Codemagic.
 
 ## Building
 
@@ -40,7 +40,7 @@ python tools/package_android.py debug --libs build/android/debug/libs
 
 World data is stored in the app-specific external directory, with internal storage as a fallback. Existing saves in the legacy shared-storage location are not migrated automatically.
 
-The included development keystore is public and intended only for testing. To sign with your own key, set `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and, if different, `ANDROID_KEY_PASSWORD`. CI also accepts `ANDROID_KEYSTORE_BASE64` as a Forgejo Actions secret. Configure the password and alias secrets alongside it. Keep the same signing key across releases to allow Android updates.
+The included development keystore is public and intended only for testing. To sign with your own key, set `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and, if different, `ANDROID_KEY_PASSWORD`. CI also accepts `ANDROID_KEYSTORE_BASE64` as a GitHub Actions secret. Configure the password and alias secrets alongside it. Keep the same signing key across releases to allow Android updates.
 
 The Android application ID is `com.mojang.minecraftpe.old`. It installs separately from the previous package and does not inherit its app-specific saves. On Android 17, the app requests local network permission on launch when it has not been granted, to support LAN multiplayer.
 
@@ -59,9 +59,9 @@ Products are written to `build/ios/Build/Products/` under the configuration and 
 
 ### CI and validation
 
-Both workflows run on pushes to `main` and can also be started manually. Each successful main-branch release publishes a Forgejo prerelease tagged `main-<commit SHA>` containing the signed APK and iOS simulator archive. Manual releases use the supplied tag or the manifest version. Android release version codes increase with the release workflow run number.
+Both workflows run on pushes to `main` and can also be started manually. Each successful main-branch release publishes a GitHub prerelease tagged `main-<commit SHA>` containing the signed APK and iOS simulator archive. Manual releases use the supplied tag or the manifest version. Android release version codes increase with the release workflow run number.
 
-See [Forgejo and Codemagic setup](docs/forgejo-codemagic.md) for runner configuration, secrets and release setup.
+See [GitHub Actions and Codemagic setup](docs/github-codemagic.md) for secrets and release setup.
 
 To check the Android source paths and run the script tests locally, use
 
@@ -81,7 +81,7 @@ A brief overview of the key directories:
 *   `/handheld`: The main source code for the game, shared across platforms. This is where the core C++ game logic resides.
 *   `/docs`: Contains documentation files from the original source archive.
 *   `/tools`: Likely contains helper tools or utilities used in the development or build process (e.g., for data processing).
-*   `/.forgejo/workflows`: Contains Forgejo Actions workflows.
+*   `/.github/workflows`: Contains GitHub Actions workflows.
 *   `/codemagic.yaml`: Configures iOS simulator builds on Codemagic.
 *   `build_android.sh` / `build_ios.sh`: Shell scripts intended to orchestrate the platform-specific builds.
 
@@ -90,7 +90,7 @@ A brief overview of the key directories:
 Contributions are focused on the archival and restoration effort. Specifically, help is needed with:
 
 *   **Fixing the Build System:** Correcting paths, dependencies, and script logic to make the project buildable with legacy toolchains.
-*   **Improving CI:** Maintaining the Forgejo and Codemagic build workflows.
+*   **Improving CI:** Maintaining the GitHub Actions and Codemagic build workflows.
 *   **Documentation:** Adding information about the code structure, dependencies, and known issues.
 
 If you choose to contribute, please base your work on the main branch and clearly describe the changes you have made.

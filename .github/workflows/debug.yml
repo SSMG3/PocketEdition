@@ -12,11 +12,14 @@ on:
         type: choice
         options: [both, android, ios]
 
+permissions:
+  contents: read
+
 jobs:
   source-scan:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
-      - uses: https://data.forgejo.org/actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Validate build files
@@ -28,40 +31,39 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_*.py'
 
   build-android:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     needs: source-scan
     if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
     steps:
-      - uses: https://data.forgejo.org/actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Install Android NDK 27.1.12297006
-        if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
         run: bash tools/ci/install_android_ndk.sh
       - name: Build debug APK
         run: bash build_android.sh debug
-      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: android-debug-apk-${{ github.run_number }}
           path: build/android/debug/minecraftpe-debug.apk
           if-no-files-found: error
 
   build-ios:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     needs: source-scan
     if: github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'both'
     steps:
-      - uses: https://data.forgejo.org/actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Build iOS simulator on Codemagic
         env:
           CODEMAGIC_APP_ID: ${{ secrets.CODEMAGIC_APP_ID }}
           CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
-        run: python3 tools/forgejo_ci.py ios debug
-      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        run: python3 tools/github_ci.py ios debug
+      - uses: actions/upload-artifact@v4
         with:
           name: ios-debug-build-${{ github.run_number }}
           path: build/ci/ios-debug-build.zip

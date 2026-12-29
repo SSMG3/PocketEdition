@@ -6,10 +6,10 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from forgejo_ci import build_ios, extract_ios_archive, release_metadata
+from github_ci import build_ios, extract_ios_archive, release_metadata
 
 
-class ForgejoCITests(unittest.TestCase):
+class GitHubCITests(unittest.TestCase):
     def test_push_metadata(self):
         sha = "a" * 40
         result = release_metadata("push", sha, "", "12")
@@ -49,9 +49,9 @@ class ForgejoCITests(unittest.TestCase):
         test_root = Path(__file__).resolve().parents[1] / "build"
         test_root.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=test_root) as temp, patch.dict(os.environ, environment), \
-                patch("forgejo_ci.OUTPUT", Path(temp)), \
-                patch("forgejo_ci.request_json", side_effect=[{"data": {"id": "build"}}, result]) as request, \
-                patch("forgejo_ci.urllib.request.urlopen", return_value=io.BytesIO(payload.getvalue())):
+                patch("github_ci.OUTPUT", Path(temp)), \
+                patch("github_ci.request_json", side_effect=[{"data": {"id": "build"}}, result]) as request, \
+                patch("github_ci.urllib.request.urlopen", return_value=io.BytesIO(payload.getvalue())):
             build_ios("release")
             self.assertEqual((Path(temp) / "ios-build.zip").read_bytes(), b"archive")
             self.assertEqual(request.call_args_list[0].args[3]["environment"]["variables"]["EXPECTED_COMMIT"], "a" * 40)
