@@ -133,7 +133,7 @@ const Options::Option
 	Options::Option::ANAGLYPH			 (6, "options.anaglyph",		false, true),
 	Options::Option::LIMIT_FRAMERATE	 (7, "options.limitFramerate",false, true),
 	Options::Option::DIFFICULTY			 (8, "options.difficulty",	false, false),
-	Options::Option::GRAPHICS			 (9, "options.graphics",		false, false),
+	Options::Option::GRAPHICS			 (9, "options.graphics",		false, true),
 	Options::Option::AMBIENT_OCCLUSION	 (10, "options.ao",		false, true),
 	Options::Option::GUI_SCALE			 (11, "options.guiScale",	false, false),
 	Options::Option::THIRD_PERSON		 (12, "options.thirdperson",	false, true),
@@ -198,13 +198,9 @@ void Options::update()
 		if (key == OptionStrings::Multiplayer_ServerVisible) readBool(value, serverVisible);
 
 		// Controls
-        if (key == OptionStrings::Controls_Sensitivity) {
+		if (key == OptionStrings::Controls_Sensitivity) {
             float sens;
-            if (readFloat(value, sens)) {
-                // sens is in range [0,1] with default/center at 0.5 (for aesthetics)
-                // We wanna map it to something like [0.3, 0.9] BUT keep 0.5 @ ~0.5...
-                sensitivity = 0.3f + std::pow(1.1f * sens, 1.3f) * 0.42f;
-            }
+            if (readFloat(value, sens)) sensitivity = sens;
         }
 		if (key == OptionStrings::Controls_InvertMouse) {
 			readBool(value, invertYMouse);
@@ -217,6 +213,8 @@ void Options::update()
 			if (!minecraft->useTouchscreen())
 				isJoyTouchArea = false;
 		}
+		if (key == OptionStrings::Controls_UseTouchScreen)
+			readBool(value, useTouchScreen);
 
 		// Feedback
 		if (key == OptionStrings::Controls_FeedbackVibration)
@@ -226,6 +224,14 @@ void Options::update()
 		if (key == OptionStrings::Graphics_Fancy) {
 			readBool(value, fancyGraphics);
 		}
+		if (key == OptionStrings::Graphics_AmbientOcclusion) readBool(value, ambientOcclusion);
+		if (key == OptionStrings::Graphics_ViewBobbing) readBool(value, bobView);
+		if (key == OptionStrings::Graphics_Anaglyph) readBool(value, anaglyph3d);
+		if (key == OptionStrings::Graphics_LimitFramerate) readBool(value, limitFramerate);
+		if (key == OptionStrings::Graphics_ViewDistance) readInt(value, viewDistance);
+		if (key == OptionStrings::Graphics_GuiScale) readInt(value, guiScale);
+		if (key == OptionStrings::Game_ThirdPerson) readBool(value, thirdPersonView);
+		if (key == OptionStrings::Game_HideGui) readBool(value, hideGui);
 		if (key == OptionStrings::Graphics_LowQuality) {
 			bool isLow;
 			readBool(value, isLow);
@@ -255,7 +261,6 @@ void Options::update()
 
 void Options::load()
 {
-	int a = 0;
 	//try {
 	//    if (!optionsFile.exists()) return;
 	//    BufferedReader br = /*new*/ BufferedReader(/*new*/ FileReader(optionsFile));
@@ -304,6 +309,15 @@ void Options::save()
 	addOptionToSaveOutput(stringVec, OptionStrings::Controls_UseTouchScreen, useTouchScreen);
 	addOptionToSaveOutput(stringVec, OptionStrings::Controls_UseTouchJoypad, isJoyTouchArea);
 	addOptionToSaveOutput(stringVec, OptionStrings::Controls_FeedbackVibration, destroyVibration);
+	addOptionToSaveOutput(stringVec, OptionStrings::Game_ThirdPerson, thirdPersonView);
+	addOptionToSaveOutput(stringVec, OptionStrings::Game_HideGui, hideGui);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_Fancy, fancyGraphics);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_AmbientOcclusion, ambientOcclusion);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_ViewBobbing, bobView);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_Anaglyph, anaglyph3d);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_LimitFramerate, limitFramerate);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_ViewDistance, viewDistance);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_GuiScale, guiScale);
 // 
 // 	static const Option MUSIC;
 // 	static const Option SOUND;
@@ -347,6 +361,7 @@ void Options::save()
 	//    System.out.println("Failed to save options");
 	//    e.printStackTrace();
 	//}
+	optionsFile.save(stringVec);
 }
 void Options::addOptionToSaveOutput(StringVector& stringVector, std::string name, bool boolValue) {
 	std::stringstream ss;

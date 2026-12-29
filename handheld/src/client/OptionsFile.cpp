@@ -1,4 +1,5 @@
 #include "OptionsFile.h"
+#include <fstream>
 #include <stdio.h>
 #include <string.h>
 
@@ -24,14 +25,14 @@ void OptionsFile::save(const StringVector& settings) {
 
 StringVector OptionsFile::getOptionStrings() {
 	StringVector returnVector;
-	FILE* pFile = fopen(settingsPath.c_str(), "w");
-	if(pFile != NULL) {
-		char lineBuff[128];
-		while(fgets(lineBuff, sizeof lineBuff, pFile)) {
-			if(strlen(lineBuff) > 2)
-				returnVector.push_back(std::string(lineBuff));
-		}
-		fclose(pFile);
+	std::ifstream file(settingsPath.c_str());
+	std::string line;
+	while (std::getline(file, line)) {
+		const std::string::size_type separator = line.find(':');
+		if (separator == std::string::npos)
+			continue;
+		returnVector.push_back(line.substr(0, separator));
+		returnVector.push_back(line.substr(separator + 1));
 	}
 	return returnVector;
 }

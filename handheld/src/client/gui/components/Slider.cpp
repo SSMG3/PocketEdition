@@ -67,6 +67,8 @@ void Slider::mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum ) 
 		curStepValue = sliderSteps[Mth::Min(curStep, numSteps-1)];
 		percentage = float(curStep) / (numSteps - 1);
 		setOption(minecraft);
+	} else {
+		minecraft->options.save();
 	}
 }
 

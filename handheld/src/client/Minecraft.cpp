@@ -1139,11 +1139,14 @@ bool Minecraft::supportNonTouchScreen() {
 void Minecraft::init()
 {
 	options.minecraft = this;
+#ifndef STANDALONE_SERVER
+	_supportsNonTouchscreen = !platform()->supportsTouchscreen();
+#endif
 	options.initDefaultValues();
 #ifndef STANDALONE_SERVER
 	checkGlError("Init enter");
 
-	_supportsNonTouchscreen = !platform()->supportsTouchscreen();
+	options.update();
 
 	LOGI("IS TOUCHSCREEN? %d\n", options.useTouchScreen);
 

@@ -120,7 +120,7 @@ public class MainActivity extends NativeActivity {
     static public boolean isPowerVR() { return _isPowerVr; }
     
     public boolean supportsTouchscreen() {
-    	return isXperiaPlay();
+        return !isXperiaPlay();
     	//if (isXperiaPlay()) return false;
     	//return true;
     }

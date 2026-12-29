@@ -14,3 +14,11 @@ const char* OptionStrings::Controls_IsLefthanded       = "ctrl_islefthanded";
 const char* OptionStrings::Controls_FeedbackVibration  = "feedback_vibration";
 
 const char* OptionStrings::Game_DifficultyLevel = "game_difficulty";
+const char* OptionStrings::Game_ThirdPerson = "game_thirdperson";
+const char* OptionStrings::Game_HideGui = "game_hidegui";
+const char* OptionStrings::Graphics_AmbientOcclusion = "gfx_ambientocclusion";
+const char* OptionStrings::Graphics_ViewBobbing = "gfx_viewbobbing";
+const char* OptionStrings::Graphics_Anaglyph = "gfx_anaglyph";
+const char* OptionStrings::Graphics_LimitFramerate = "gfx_limitframerate";
+const char* OptionStrings::Graphics_ViewDistance = "gfx_viewdistance";
+const char* OptionStrings::Graphics_GuiScale = "gfx_guiscale";

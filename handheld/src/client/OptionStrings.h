@@ -17,6 +17,14 @@ public:
     static const char* Controls_FeedbackVibration;
 
 	static const char* Game_DifficultyLevel;
+	static const char* Game_ThirdPerson;
+	static const char* Game_HideGui;
+	static const char* Graphics_AmbientOcclusion;
+	static const char* Graphics_ViewBobbing;
+	static const char* Graphics_Anaglyph;
+	static const char* Graphics_LimitFramerate;
+	static const char* Graphics_ViewDistance;
+	static const char* Graphics_GuiScale;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__OptionsStrings_H__*/
