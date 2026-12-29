@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -37,13 +38,14 @@ def get_game_sources() -> list[Path]:
 
 
 def main() -> int:
-    if shutil.which("em++") is None:
+    compiler = shutil.which("em++")
+    if compiler is None:
         print("em++ was not found. Install and activate the Emscripten SDK first.", file=sys.stderr)
         return 2
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     args = [
-        "em++",
+        compiler,
         "-O2",
         "-std=gnu++11",
         "-DNO_EGL",
@@ -54,7 +56,6 @@ def main() -> int:
         "-Ihandheld/project/lib_projects/raknet/jni/RaknetSources",
         "-sUSE_LIBPNG=1",
         "-sLEGACY_GL_EMULATION=1",
-        "-sFULL_ES2=1",
         "-sGL_FFP_ONLY=1",
         "-sMIN_WEBGL_VERSION=1",
         "-sMAX_WEBGL_VERSION=2",
@@ -75,7 +76,17 @@ def main() -> int:
         str(OUTPUT / "pocketedition.js"),
     ]
     args.extend(str(source) for source in get_game_sources())
-    subprocess.run(args, cwd=ROOT, check=True)
+    if os.name == "nt" and compiler.lower().endswith((".bat", ".cmd")):
+        response_file = OUTPUT / "em++.rsp"
+        response_args = [arg.replace("\\", "/") for arg in args[1:]]
+        response_file.write_text(subprocess.list2cmdline(response_args), encoding="utf-8")
+        try:
+            command = subprocess.list2cmdline([compiler, f"@{response_file}"])
+            subprocess.run(command, cwd=ROOT, check=True, shell=True)
+        finally:
+            response_file.unlink(missing_ok=True)
+    else:
+        subprocess.run(args, cwd=ROOT, check=True)
     shutil.copy2(ROOT / "handheld/web/index.html", OUTPUT / "index.html")
     shutil.copy2(ROOT / "handheld/web/.nojekyll", OUTPUT / ".nojekyll")
     return 0

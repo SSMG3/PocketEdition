@@ -137,7 +137,7 @@ static void startApp()
 	AppContext context;
 	context.platform = g_platform;
 	context.doRender = true;
-	g_app->init(context);
+	static_cast<App*>(g_app)->init(context);
 	g_app->setSize(g_canvasWidth, g_canvasHeight);
 	glViewport(0, 0, g_canvasWidth, g_canvasHeight);
 
