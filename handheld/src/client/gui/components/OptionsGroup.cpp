@@ -4,7 +4,6 @@
 #include "OptionsItem.h"
 #include "Slider.h"
 #include "../../../locale/I18n.h"
-#include "../../../world/Difficulty.h"
 OptionsGroup::OptionsGroup( std::string labelID )  {
 	label = I18n::get(labelID);
 }
@@ -68,8 +67,8 @@ void OptionsGroup::createProgressSlider( const Options::Option* option, Minecraf
 void OptionsGroup::createStepSlider( const Options::Option* option, Minecraft* minecraft ) {
 	std::vector<int> steps;
 	if (option == &Options::Option::DIFFICULTY) {
-		steps.push_back(Difficulty::PEACEFUL);
-		steps.push_back(Difficulty::NORMAL);
+		steps.push_back(0);
+		steps.push_back(2);
 	} else if (option == &Options::Option::RENDER_DISTANCE || option == &Options::Option::GUI_SCALE) {
 		steps.push_back(0);
 		steps.push_back(1);
