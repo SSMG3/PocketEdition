@@ -37,7 +37,7 @@ exec xcodebuild \
   -sdk iphonesimulator \
   OBJROOT="$BUILD_IOS/Build/Intermediates.noindex" \
   SYMROOT="$BUILD_IOS/Build/Products" \
-  IPHONEOS_DEPLOYMENT_TARGET=12.0 \
+  IPHONEOS_DEPLOYMENT_TARGET=15.0 \
   ARCHS="$SIM_ARCH" \
   ONLY_ACTIVE_ARCH=NO \
   GCC_VERSION=com.apple.compilers.llvm.clang.1_0 \

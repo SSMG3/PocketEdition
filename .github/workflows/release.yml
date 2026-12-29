@@ -28,7 +28,7 @@ jobs:
       tag: ${{ steps.metadata.outputs.tag }}
       code: ${{ steps.metadata.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Determine release version
@@ -45,7 +45,7 @@ jobs:
     needs: detect-version
     if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'both'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install Android NDK 27.1.12297006
@@ -59,7 +59,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: bash build_android.sh release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-release-apk
           path: build/android/release/minecraftpe-release.apk
@@ -71,7 +71,7 @@ jobs:
     needs: detect-version
     if: github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'both'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Build iOS simulator on Codemagic
@@ -79,7 +79,7 @@ jobs:
           CODEMAGIC_APP_ID: ${{ secrets.CODEMAGIC_APP_ID }}
           CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
         run: python3 tools/github_ci.py ios release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-release-build
           path: build/ci/ios-build.zip
@@ -96,18 +96,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Download Android APK
         if: needs.build-android.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: android-release-apk
           path: release-out
       - name: Download iOS archive
         if: needs.build-ios.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ios-release-build
           path: release-out

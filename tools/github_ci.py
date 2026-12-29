@@ -12,7 +12,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 
-CODEMAGIC_API = "https://api.codemagic.io/api/v3"
+CODEMAGIC_API = "https://codemagic.io/api/v3"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 OUTPUT = Path("build/ci")
 
