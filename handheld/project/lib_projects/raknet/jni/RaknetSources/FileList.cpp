@@ -4,7 +4,7 @@
 
 #include <stdio.h> // RAKNET_DEBUG_PRINTF
 #include "RakAssert.h"
-#if defined(ANDROID)
+#if defined(ANDROID) || defined(__EMSCRIPTEN__)
 #include <unistd.h>
 #elif defined(_WIN32) || defined(__CYGWIN__)
 #include <io.h>
