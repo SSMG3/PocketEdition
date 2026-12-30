@@ -44,7 +44,7 @@
         _label.hidden = NO;
         
         if (textOffsetPixels < 0) {
-            CGSize size = [_label.text sizeWithFont:_label.font];
+            CGSize size = [_label.text sizeWithAttributes:@{ NSFontAttributeName: _label.font }];
             textOffsetPixels = size.width + 4;
             NSLog(@"size: %f, %f\n", size.width, size.height);
         }
@@ -86,6 +86,7 @@
 }
 
 - (void)prepareForReuse {
+	[super prepareForReuse];
 	_minImage.image = nil;
 	_maxImage.image = nil;
 }

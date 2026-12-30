@@ -161,7 +161,7 @@ void Screen::keyPressed( int eventKey )
 		return;
 
 	// "Tabbing" the buttons (walking with keys)
-	const int tabButtonCount = tabButtons.size();
+	const int tabButtonCount = static_cast<int>(tabButtons.size());
 	if (!tabButtonCount)
 		return;
 

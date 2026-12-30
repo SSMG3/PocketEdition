@@ -2016,8 +2016,8 @@ namespace RakNet
 	template <class templateType>
 	BitStream& operator>>(BitStream& in, templateType& c)
 	{
-		bool success = in.Read(c);
-		RakAssert(success);
+		if (!in.Read(c))
+			RakAssert(false);
 		return in;
 	}
 

@@ -1,6 +1,8 @@
 #include "AppPlatform_iOS.h"
 #import <Foundation/Foundation.h>
 #import <AudioToolbox/AudioToolbox.h>
+#include <limits.h>
+#include <stdint.h>
 
 #import "../project/iosproj/minecraftpe/minecraftpeViewController.h"
 #import "../project/iosproj/minecraftpe/dialogs/BaseDialogController.h"
@@ -107,8 +109,17 @@ TextureData AppPlatform_iOS::loadTexture(const std::string& filename_, bool text
 
     if (image != nil) {
         // Get Image size
-        out.w = CGImageGetWidth(image.CGImage);
-        out.h = CGImageGetHeight(image.CGImage);
+        const size_t imageWidth = CGImageGetWidth(image.CGImage);
+        const size_t imageHeight = CGImageGetHeight(image.CGImage);
+        if (imageWidth > INT_MAX || imageHeight > INT_MAX ||
+            (imageHeight != 0 && imageWidth > SIZE_MAX / 4 / imageHeight)) {
+            LOGI("Image dimensions are too large: %s\n", filename.c_str());
+            [image release];
+            [texData release];
+            return out;
+        }
+        out.w = static_cast<int>(imageWidth);
+        out.h = static_cast<int>(imageHeight);
         CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
         // Allocate memory for image
         out.data = new unsigned char[4 * out.w * out.h];
@@ -167,7 +178,10 @@ BinaryBlob AppPlatform_iOS::readAssetFile(const std::string& filename_) {
     if (!data)
         return BinaryBlob();
 
-    unsigned int numBytes = [data length];
+    const NSUInteger dataLength = [data length];
+    if (dataLength > UINT_MAX)
+        return BinaryBlob();
+    const unsigned int numBytes = static_cast<unsigned int>(dataLength);
     unsigned char* bytes = new unsigned char[numBytes];
     memcpy(bytes, [data bytes], numBytes);
     return BinaryBlob(bytes, numBytes);

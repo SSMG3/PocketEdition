@@ -153,7 +153,9 @@ static void startApp()
 	emscripten_set_keydown_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, NULL, EM_TRUE, onKeyboard);
 	emscripten_set_keyup_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, NULL, EM_TRUE, onKeyboard);
 	emscripten_set_keypress_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, NULL, EM_TRUE, onKeyboard);
-	emscripten_set_main_loop(mainLoop, 0, EM_TRUE);
+	// This function is entered from the asynchronous IDBFS sync callback, so it
+	// must not unwind the JavaScript callback like a main() entry point would.
+	emscripten_set_main_loop(mainLoop, 0, EM_FALSE);
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void startPocketEdition()

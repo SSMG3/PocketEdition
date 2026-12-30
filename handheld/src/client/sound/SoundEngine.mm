@@ -2,6 +2,7 @@
 #include "../Options.h"
 #include "../Minecraft.h"
 #include "../../world/entity/Mob.h"
+#include <stdint.h>
 
 /*
  
@@ -85,11 +86,11 @@ void* MyGetOpenALAudioData(CFURLRef inFileURL, ALsizei *outDataSize, ALenum *out
     do {
 	// Open a file with ExtAudioFileOpen()
 	err = ExtAudioFileOpenURL(inFileURL, &extRef);
-	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileOpenURL FAILED, Error = %ld\n", err); break; }
+	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileOpenURL FAILED, Error = %d\n", (int)err); break; }
 	
 	// Get the audio data format
 	err = ExtAudioFileGetProperty(extRef, kExtAudioFileProperty_FileDataFormat, &thePropertySize, &theFileFormat);
-	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileGetProperty(kExtAudioFileProperty_FileDataFormat) FAILED, Error = %ld\n", err); break; }
+	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileGetProperty(kExtAudioFileProperty_FileDataFormat) FAILED, Error = %d\n", (int)err); break; }
 	if (theFileFormat.mChannelsPerFrame > 2)  { printf("MyGetOpenALAudioData - Unsupported Format, channel count is greater than stereo\n"); break;}
     
 	// Set the client format to 16 bit signed integer (native-endian) data
@@ -106,15 +107,21 @@ void* MyGetOpenALAudioData(CFURLRef inFileURL, ALsizei *outDataSize, ALenum *out
 	
 	// Set the desired client (output) data format
 	err = ExtAudioFileSetProperty(extRef, kExtAudioFileProperty_ClientDataFormat, sizeof(theOutputFormat), &theOutputFormat);
-	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileSetProperty(kExtAudioFileProperty_ClientDataFormat) FAILED, Error = %ld\n", err); break; }
+	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileSetProperty(kExtAudioFileProperty_ClientDataFormat) FAILED, Error = %d\n", (int)err); break; }
 	
 	// Get the total frame count
 	thePropertySize = sizeof(theFileLengthInFrames);
 	err = ExtAudioFileGetProperty(extRef, kExtAudioFileProperty_FileLengthFrames, &thePropertySize, &theFileLengthInFrames);
-	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileGetProperty(kExtAudioFileProperty_FileLengthFrames) FAILED, Error = %ld\n", err); break; }
+	if(err) { printf("MyGetOpenALAudioData: ExtAudioFileGetProperty(kExtAudioFileProperty_FileLengthFrames) FAILED, Error = %d\n", (int)err); break; }
 	
 	// Read all the data into memory
-	UInt32		dataSize = theFileLengthInFrames * theOutputFormat.mBytesPerFrame;
+	if (theFileLengthInFrames < 0 || theOutputFormat.mBytesPerFrame == 0 ||
+		static_cast<UInt64>(theFileLengthInFrames) > UINT32_MAX / theOutputFormat.mBytesPerFrame) {
+		printf("MyGetOpenALAudioData: audio file is too large to decode\n");
+		break;
+	}
+	UInt32 framesToRead = static_cast<UInt32>(theFileLengthInFrames);
+	const UInt32 dataSize = framesToRead * theOutputFormat.mBytesPerFrame;
 	theData = (void*)new char[dataSize];
 	if (theData)
 	{
@@ -125,7 +132,7 @@ void* MyGetOpenALAudioData(CFURLRef inFileURL, ALsizei *outDataSize, ALenum *out
 		theDataBuffer.mBuffers[0].mData = theData;
 		
 		// Read the data into an AudioBufferList
-		err = ExtAudioFileRead(extRef, (UInt32*)&theFileLengthInFrames, &theDataBuffer);
+		err = ExtAudioFileRead(extRef, &framesToRead, &theDataBuffer);
 		if(err == noErr)
 		{
 			// success
@@ -138,7 +145,7 @@ void* MyGetOpenALAudioData(CFURLRef inFileURL, ALsizei *outDataSize, ALenum *out
 			// failure
 			free (theData);
 			theData = NULL; // make sure to return NULL
-			printf("MyGetOpenALAudioData: ExtAudioFileRead FAILED, Error = %ld\n", err); break;
+			printf("MyGetOpenALAudioData: ExtAudioFileRead FAILED, Error = %d\n", (int)err); break;
 		}	
 	}
     } while(0);

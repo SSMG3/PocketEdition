@@ -47,9 +47,15 @@ void glInit()
 }
 
 void anGenBuffers(GLsizei n, GLuint* buffers) {
+#ifdef __EMSCRIPTEN__
+	// WebGL requires buffer objects to be created by the context. Synthetic IDs
+	// accepted by native GL leave ARRAY_BUFFER unbound in Emscripten.
+	glGenBuffers(n, buffers);
+#else
 	static GLuint k = 1;
 	for (int i = 0; i < n; ++i)
 		buffers[i] = ++k;
+#endif
 }
 
 #ifdef USE_VBO

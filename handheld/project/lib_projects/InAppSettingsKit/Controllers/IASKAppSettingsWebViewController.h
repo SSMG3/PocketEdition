@@ -15,16 +15,16 @@
 //
 
 #import <UIKit/UIKit.h>
-#import <MessageUI/MessageUI.h>
+#import <WebKit/WebKit.h>
 
-@interface IASKAppSettingsWebViewController : UIViewController <UIWebViewDelegate/*, MFMailComposeViewControllerDelegate @iaskmail */ > {
-  UIWebView *webView;
+@interface IASKAppSettingsWebViewController : UIViewController <WKNavigationDelegate> {
+  WKWebView *webView;
   NSURL *url;
 }
 
 - (id)initWithFile:(NSString*)htmlFileName key:(NSString*)key;
 
-@property (nonatomic, retain) IBOutlet UIWebView *webView;
+@property (nonatomic, retain) WKWebView *webView;
 @property (nonatomic, retain) NSURL *url;
 
 @end

@@ -37,7 +37,7 @@ public:
 
 		if (!LicenseCodes::isOk(_id)) {
 			char buf[20] = {0};
-			sprintf(buf, "%d", _id);
+			snprintf(buf, sizeof(buf), "%d", _id);
 
 			desc1 = "License verification failed (error ";
 			desc1 += buf;

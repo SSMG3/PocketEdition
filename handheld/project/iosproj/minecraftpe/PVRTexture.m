@@ -1,4 +1,5 @@
 #import "PVRTexture.h"
+#include <limits.h>
 
 #define PVR_TEXTURE_FLAG_TYPE_MASK	0xff
 
@@ -150,11 +151,12 @@ typedef struct _PVRTexHeader
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     }
 	
-    NSLog(@"Image levels: %d\n", [_imageData count]);
+	NSLog(@"Image levels: %lu\n", (unsigned long)[_imageData count]);
 	for (int i=0; i < [_imageData count]; i++)
 	{
 		data = [_imageData objectAtIndex:i];
-		glCompressedTexImage2D(GL_TEXTURE_2D, i, _internalFormat, width, height, 0, [data length], [data bytes]);
+		if ([data length] > INT_MAX) return FALSE;
+		glCompressedTexImage2D(GL_TEXTURE_2D, i, _internalFormat, width, height, 0, (GLsizei)[data length], [data bytes]);
 		
 		err = glGetError();
 		if (err != GL_NO_ERROR)

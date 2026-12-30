@@ -42,6 +42,12 @@
 		042A91AF16B17517007ABBC6 /* NinePatch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 042A91A516B17517007ABBC6 /* NinePatch.cpp */; };
 		042A91B016B17517007ABBC6 /* OptionsGroup.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 042A91A716B17517007ABBC6 /* OptionsGroup.cpp */; };
 		042A91B116B17517007ABBC6 /* OptionsPane.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 042A91A916B17517007ABBC6 /* OptionsPane.cpp */; };
+		C0D300000000000000000005 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D300000000000000001009 /* WebKit.framework */; };
+		C0D300000000000000000006 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D300000000000000001009 /* WebKit.framework */; };
+		C0D300000000000000000001 /* OptionsFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C0D300000000000000001001 /* OptionsFile.cpp */; };
+		C0D300000000000000000002 /* GuiElementContainer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C0D300000000000000001003 /* GuiElementContainer.cpp */; };
+		C0D300000000000000000003 /* OptionsItem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C0D300000000000000001005 /* OptionsItem.cpp */; };
+		C0D300000000000000000004 /* Slider.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C0D300000000000000001007 /* Slider.cpp */; };
 		042A91B216B17517007ABBC6 /* TextBox.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 042A91AB16B17517007ABBC6 /* TextBox.cpp */; };
 		044129071682FF9600B70EE6 /* MouseHandler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 044129061682FF9600B70EE6 /* MouseHandler.cpp */; };
 		9D293CE716071C08000305C8 /* CreateNewWorld_iphone.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9D293CE616071C08000305C8 /* CreateNewWorld_iphone.xib */; };
@@ -402,7 +408,6 @@
 		D58BB592146A0B920002C9F5 /* Default@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = D5E1BA9A1451C8A0007DCC4F /* Default@2x.png */; };
 		D58BB593146A0B920002C9F5 /* Default.png in Resources */ = {isa = PBXBuildFile; fileRef = D5E1BA981451C881007DCC4F /* Default.png */; };
 		D58BB594146A0B920002C9F5 /* IASKAppSettingsView.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C414548E7900D25470 /* IASKAppSettingsView.xib */; };
-		D58BB595146A0B920002C9F5 /* IASKAppSettingsWebView.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C514548E7900D25470 /* IASKAppSettingsWebView.xib */; };
 		D58BB596146A0B920002C9F5 /* IASKPSSliderSpecifierViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C614548E7900D25470 /* IASKPSSliderSpecifierViewCell.xib */; };
 		D58BB597146A0B920002C9F5 /* IASKPSTextFieldSpecifierViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C714548E7900D25470 /* IASKPSTextFieldSpecifierViewCell.xib */; };
 		D58BB598146A0B920002C9F5 /* IASKPSToggleSwitchSpecifierViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C814548E7900D25470 /* IASKPSToggleSwitchSpecifierViewCell.xib */; };
@@ -1141,7 +1146,6 @@
 		D5F3B7D714548E7900D25470 /* IASKSwitch.m in Sources */ = {isa = PBXBuildFile; fileRef = D5F3B7C014548E7900D25470 /* IASKSwitch.m */; };
 		D5F3B7D814548E7900D25470 /* IASKTextField.m in Sources */ = {isa = PBXBuildFile; fileRef = D5F3B7C214548E7900D25470 /* IASKTextField.m */; };
 		D5F3B7D914548E7900D25470 /* IASKAppSettingsView.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C414548E7900D25470 /* IASKAppSettingsView.xib */; };
-		D5F3B7DA14548E7900D25470 /* IASKAppSettingsWebView.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C514548E7900D25470 /* IASKAppSettingsWebView.xib */; };
 		D5F3B7DB14548E7900D25470 /* IASKPSSliderSpecifierViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C614548E7900D25470 /* IASKPSSliderSpecifierViewCell.xib */; };
 		D5F3B7DC14548E7900D25470 /* IASKPSTextFieldSpecifierViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C714548E7900D25470 /* IASKPSTextFieldSpecifierViewCell.xib */; };
 		D5F3B7DD14548E7900D25470 /* IASKPSToggleSwitchSpecifierViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D5F3B7C814548E7900D25470 /* IASKPSToggleSwitchSpecifierViewCell.xib */; };
@@ -1212,6 +1216,14 @@
 		042A91AA16B17517007ABBC6 /* OptionsPane.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OptionsPane.h; sourceTree = "<group>"; };
 		042A91AB16B17517007ABBC6 /* TextBox.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = TextBox.cpp; sourceTree = "<group>"; };
 		042A91AC16B17517007ABBC6 /* TextBox.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TextBox.h; sourceTree = "<group>"; };
+		C0D300000000000000001001 /* OptionsFile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = OptionsFile.cpp; sourceTree = "<group>"; };
+		C0D300000000000000001002 /* OptionsFile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OptionsFile.h; sourceTree = "<group>"; };
+		C0D300000000000000001003 /* GuiElementContainer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GuiElementContainer.cpp; sourceTree = "<group>"; };
+		C0D300000000000000001004 /* GuiElementContainer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GuiElementContainer.h; sourceTree = "<group>"; };
+		C0D300000000000000001005 /* OptionsItem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = OptionsItem.cpp; sourceTree = "<group>"; };
+		C0D300000000000000001006 /* OptionsItem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OptionsItem.h; sourceTree = "<group>"; };
+		C0D300000000000000001007 /* Slider.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Slider.cpp; sourceTree = "<group>"; };
+		C0D300000000000000001008 /* Slider.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Slider.h; sourceTree = "<group>"; };
 		044129061682FF9600B70EE6 /* MouseHandler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MouseHandler.cpp; sourceTree = "<group>"; };
 		9D293CE616071C08000305C8 /* CreateNewWorld_iphone.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = CreateNewWorld_iphone.xib; path = minecraftpe/dialogs/CreateNewWorld_iphone.xib; sourceTree = "<group>"; };
 		9D293CEA160720D6000305C8 /* worldname_iphone5_3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = worldname_iphone5_3.png; sourceTree = "<group>"; };
@@ -2283,6 +2295,7 @@
 		D5CF9C4A144C225000E4244F /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		D5CF9C4C144C225000E4244F /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		D5CF9C4E144C225000E4244F /* OpenGLES.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGLES.framework; path = System/Library/Frameworks/OpenGLES.framework; sourceTree = SDKROOT; };
+		C0D300000000000000001009 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		D5CF9C52144C225000E4244F /* minecraftpe-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "minecraftpe-Info.plist"; sourceTree = "<group>"; };
 		D5CF9C54144C225000E4244F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D5CF9C56144C225000E4244F /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; lineEnding = 0; path = main.mm; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
@@ -2423,6 +2436,7 @@
 				D58BB558146A0B920002C9F5 /* CoreGraphics.framework in Frameworks */,
 				D58BB559146A0B920002C9F5 /* QuartzCore.framework in Frameworks */,
 				D58BB55A146A0B920002C9F5 /* OpenGLES.framework in Frameworks */,
+				C0D300000000000000000005 /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2438,6 +2452,7 @@
 				D5CF9C4B144C225000E4244F /* CoreGraphics.framework in Frameworks */,
 				D5CF9C4D144C225000E4244F /* QuartzCore.framework in Frameworks */,
 				D5CF9C4F144C225000E4244F /* OpenGLES.framework in Frameworks */,
+				C0D300000000000000000006 /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3171,6 +3186,8 @@
 				D5B50C8614CFF66F005F7284 /* multiplayer */,
 				D5B50C8814CFF66F005F7284 /* Options.cpp */,
 				D5B50C8914CFF66F005F7284 /* Options.h */,
+				C0D300000000000000001001 /* OptionsFile.cpp */,
+				C0D300000000000000001002 /* OptionsFile.h */,
 				D5B50C8A14CFF66F005F7284 /* OptionStrings.cpp */,
 				D5B50C8B14CFF66F005F7284 /* OptionStrings.h */,
 				D5B50C8C14CFF66F005F7284 /* particle */,
@@ -3218,6 +3235,8 @@
 		D5B50C2714CFF66F005F7284 /* components */ = {
 			isa = PBXGroup;
 			children = (
+				C0D300000000000000001003 /* GuiElementContainer.cpp */,
+				C0D300000000000000001004 /* GuiElementContainer.h */,
 				042A91A116B17517007ABBC6 /* GButton.cpp */,
 				042A91A216B17517007ABBC6 /* GButton.h */,
 				042A91A316B17517007ABBC6 /* GuiElement.cpp */,
@@ -3228,6 +3247,10 @@
 				042A91A816B17517007ABBC6 /* OptionsGroup.h */,
 				042A91A916B17517007ABBC6 /* OptionsPane.cpp */,
 				042A91AA16B17517007ABBC6 /* OptionsPane.h */,
+				C0D300000000000000001005 /* OptionsItem.cpp */,
+				C0D300000000000000001006 /* OptionsItem.h */,
+				C0D300000000000000001007 /* Slider.cpp */,
+				C0D300000000000000001008 /* Slider.h */,
 				042A91AB16B17517007ABBC6 /* TextBox.cpp */,
 				042A91AC16B17517007ABBC6 /* TextBox.h */,
 				D5B50C2814CFF66F005F7284 /* Button.cpp */,
@@ -4291,6 +4314,7 @@
 				D5CF9C4A144C225000E4244F /* CoreGraphics.framework */,
 				D5CF9C4C144C225000E4244F /* QuartzCore.framework */,
 				D5CF9C4E144C225000E4244F /* OpenGLES.framework */,
+				C0D300000000000000001009 /* WebKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -4572,7 +4596,6 @@
 				D58BB592146A0B920002C9F5 /* Default@2x.png in Resources */,
 				D58BB593146A0B920002C9F5 /* Default.png in Resources */,
 				D58BB594146A0B920002C9F5 /* IASKAppSettingsView.xib in Resources */,
-				D58BB595146A0B920002C9F5 /* IASKAppSettingsWebView.xib in Resources */,
 				D58BB596146A0B920002C9F5 /* IASKPSSliderSpecifierViewCell.xib in Resources */,
 				D58BB597146A0B920002C9F5 /* IASKPSTextFieldSpecifierViewCell.xib in Resources */,
 				D58BB598146A0B920002C9F5 /* IASKPSToggleSwitchSpecifierViewCell.xib in Resources */,
@@ -4789,7 +4812,6 @@
 				D5E1BA9B1451C8A0007DCC4F /* Default@2x.png in Resources */,
 				D5E1BA9F1451CA2F007DCC4F /* Default.png in Resources */,
 				D5F3B7D914548E7900D25470 /* IASKAppSettingsView.xib in Resources */,
-				D5F3B7DA14548E7900D25470 /* IASKAppSettingsWebView.xib in Resources */,
 				D5F3B7DB14548E7900D25470 /* IASKPSSliderSpecifierViewCell.xib in Resources */,
 				D5F3B7DC14548E7900D25470 /* IASKPSTextFieldSpecifierViewCell.xib in Resources */,
 				D5F3B7DD14548E7900D25470 /* IASKPSToggleSwitchSpecifierViewCell.xib in Resources */,
@@ -5698,6 +5720,10 @@
 				042A91AF16B17517007ABBC6 /* NinePatch.cpp in Sources */,
 				042A91B016B17517007ABBC6 /* OptionsGroup.cpp in Sources */,
 				042A91B116B17517007ABBC6 /* OptionsPane.cpp in Sources */,
+				C0D300000000000000000001 /* OptionsFile.cpp in Sources */,
+				C0D300000000000000000002 /* GuiElementContainer.cpp in Sources */,
+				C0D300000000000000000003 /* OptionsItem.cpp in Sources */,
+				C0D300000000000000000004 /* Slider.cpp in Sources */,
 				042A91B216B17517007ABBC6 /* TextBox.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

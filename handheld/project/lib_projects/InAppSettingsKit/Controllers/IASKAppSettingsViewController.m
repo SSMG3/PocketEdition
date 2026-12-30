@@ -27,10 +27,7 @@
 #import "IASKSpecifier.h"
 #import "IASKSpecifierValuesViewController.h"
 #import "IASKTextField.h"
-
-static const CGFloat KEYBOARD_ANIMATION_DURATION = 0.3;
-static const CGFloat MINIMUM_SCROLL_FRACTION = 0.2;
-static const CGFloat MAXIMUM_SCROLL_FRACTION = 0.8;
+#import <math.h>
 
 static NSString *kIASKCredits = @"Powered by InAppSettingsKit"; // Leave this as-is!!!
 
@@ -99,7 +96,7 @@ CGRect IASKCGRectSwap(CGRect rect);
 - (BOOL)isPad {
 	BOOL isPad = NO;
 #if (__IPHONE_OS_VERSION_MAX_ALLOWED >= 30200)
-	isPad = UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad;
+	isPad = [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad;
 #endif
 	return isPad;
 }
@@ -120,13 +117,14 @@ CGRect IASKCGRectSwap(CGRect rect);
         _cells = [[NSMutableDictionary alloc] init];
 		
 		if ([self isPad]) {
-			self.tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLineEtched;
+			self.tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLine;
 		}
     }
     return self;
 }
 
 - (void)awakeFromNib {
+	[super awakeFromNib];
 	// If set to YES, will display credits for InAppSettingsKit creators
 	_showCreditsFooter = YES;
 	
@@ -136,7 +134,7 @@ CGRect IASKCGRectSwap(CGRect rect);
 	_showDoneButton = NO;
 
 	if ([self isPad]) {
-		self.tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLineEtched;
+		self.tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLine;
 	}
 }
 
@@ -360,10 +358,12 @@ CGRect IASKCGRectSwap(CGRect rect);
 	}
 	NSString *title;
 	if ((title = [self tableView:tableView titleForHeaderInSection:section])) {
-		CGSize size = [title sizeWithFont:[UIFont boldSystemFontOfSize:[UIFont labelFontSize]] 
-						constrainedToSize:CGSizeMake(tableView.frame.size.width - 2*kIASKHorizontalPaddingGroupTitles, INFINITY)
-							lineBreakMode:UILineBreakModeWordWrap];
-		return size.height+kIASKVerticalPaddingGroupTitles;
+		UIFont *font = [UIFont boldSystemFontOfSize:[UIFont labelFontSize]];
+		CGRect titleBounds = [title boundingRectWithSize:CGSizeMake(tableView.frame.size.width - 2*kIASKHorizontalPaddingGroupTitles, CGFLOAT_MAX)
+			options:NSStringDrawingUsesLineFragmentOrigin
+			attributes:@{ NSFontAttributeName: font }
+			context:nil];
+		return ceil(titleBounds.size.height)+kIASKVerticalPaddingGroupTitles;
 	}
 	return 0;
 }
@@ -398,7 +398,7 @@ CGRect IASKCGRectSwap(CGRect rect);
     }
 	
     //NSString *reuseId = [specifier key];
-	UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:nil];
+	UITableViewCell *cell = nil;
 	
     if ([[specifier type] isEqualToString:kIASKPSToggleSwitchSpecifier]) {
         if (!cell) {
@@ -473,7 +473,7 @@ CGRect IASKCGRectSwap(CGRect rect);
                                                                                       owner:self 
                                                                                     options:nil] objectAtIndex:0];
 
-            ((IASKPSTextFieldSpecifierViewCell*)cell).textField.textAlignment = UITextAlignmentLeft;
+            ((IASKPSTextFieldSpecifierViewCell*)cell).textField.textAlignment = NSTextAlignmentLeft;
             ((IASKPSTextFieldSpecifierViewCell*)cell).textField.returnKeyType = UIReturnKeyDone;
             ((IASKPSTextFieldSpecifierViewCell*)cell)->stringIfEmpty = [specifier stringIfEmpty];
             cell.accessoryType = UITableViewCellAccessoryNone;
@@ -560,7 +560,7 @@ CGRect IASKCGRectSwap(CGRect rect);
 			cell.backgroundColor = [UIColor whiteColor];
         }
         cell.textLabel.text = [specifier title];
-        cell.textLabel.textAlignment = UITextAlignmentCenter;
+        cell.textLabel.textAlignment = NSTextAlignmentCenter;
         [_cells setValue:cell forKey:key];
         return cell;
     } else if ([[specifier type] isEqualToString:kIASKMailComposeSpecifier]) {
@@ -711,7 +711,7 @@ CGRect IASKCGRectSwap(CGRect rect);
         [[self navigationController] pushViewController:targetViewController animated:YES];
     } else if ([[specifier type] isEqualToString:kIASKOpenURLSpecifier]) {
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
-		[[UIApplication sharedApplication] openURL:[NSURL URLWithString:specifier.file]];    
+		[[UIApplication sharedApplication] openURL:[NSURL URLWithString:specifier.file] options:@{} completionHandler:nil];
     } else if ([[specifier type] isEqualToString:kIASKButtonSpecifier]) {
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
 		if ([self.delegate respondsToSelector:@selector(settingsViewController:buttonTappedForKey:)]) {

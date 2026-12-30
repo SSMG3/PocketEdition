@@ -31,10 +31,7 @@
 	// Add this view as a subview of EAGLView
 	[parentView addSubview:self.view];
     
-	// ...then fade it in using core animation
-	[UIView beginAnimations:nil context:NULL];
-	//self.view.alpha = 1.0f;
-	[UIView commitAnimations];
+	// The view is shown immediately; the old empty animation block had no effect.
 }
 
 - (int) getUserInputStatus { return _status; }

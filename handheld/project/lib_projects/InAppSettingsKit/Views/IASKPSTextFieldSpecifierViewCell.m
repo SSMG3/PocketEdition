@@ -44,8 +44,8 @@
     if (newLength > 24)
         return NO;
 
-    int length = [string length];
-    for (int i = 0; i < length; ++i) {
+    NSUInteger length = [string length];
+    for (NSUInteger i = 0; i < length; ++i) {
         unichar ch = [string characterAtIndex:i];
         
         if (ch >= 128)

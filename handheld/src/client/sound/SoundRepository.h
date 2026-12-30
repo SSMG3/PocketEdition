@@ -18,7 +18,7 @@ public:
         SoundMap::iterator it = map.begin();
         for (; it != map.end(); ++it) {
             SoundList& list = it->second;
-            for (unsigned int j = 0; j < list.size(); ++j)
+            for (SoundList::size_type j = 0; j < list.size(); ++j)
                 list[j].destroy();
         }
 #endif

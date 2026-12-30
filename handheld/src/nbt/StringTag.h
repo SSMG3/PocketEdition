@@ -15,14 +15,14 @@ public:
 
     StringTag(const std::string& name)
 	:	super(name),
-		len(name.length())
+		len(static_cast<int>(name.length()))
 	{
     }
 
     StringTag(const std::string& name, const std::string& data)
 	:	super(name),
 		data(data),
-		len(name.length())
+		len(static_cast<int>(name.length()))
 	{
     }
 
