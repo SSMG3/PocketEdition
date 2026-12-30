@@ -178,7 +178,7 @@ int main()
 	}
 	// emscripten_webgl_create_context does not run Browser's context-created callbacks,
 	// which the legacy GL emulator uses to initialize its fixed-function state.
-	EM_ASM({ Module.useWebGL = true; GLImmediate.init(); });
+	EM_ASM({ Browser.useWebGL = true; GLImmediate.init(); });
 	resizeCanvas();
 	EM_ASM({
 		try { FS.mkdir('/save'); } catch (error) {}

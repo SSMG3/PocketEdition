@@ -39,14 +39,12 @@ void AppPlatform_iOS::showDialog(int dialogId) {
         [_viewController showDialog_RenameMPWorld];
     }
     if (dialogId == DialogDefinitions::DIALOG_DEMO_FEATURE_DISABLED) {
-        UIAlertView *a = [[UIAlertView alloc]
-            initWithTitle:@"" 
-            message:@"Feature not enabled for this demo" 
-            delegate:nil 
-            cancelButtonTitle:@"OK"
-            otherButtonTitles:nil];
-        [a show];
-        [a release];
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@""
+            message:@"Feature not enabled for this demo"
+            preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"OK"
+            style:UIAlertActionStyleDefault handler:nil]];
+        [_viewController presentViewController:alert animated:YES completion:nil];
     }
 }
 
@@ -176,7 +174,7 @@ BinaryBlob AppPlatform_iOS::readAssetFile(const std::string& filename_) {
 }
 
 void AppPlatform_iOS::buyGame() {
-    [[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"http://phobos.apple.com/WebObjects/MZStore.woa/wa/viewSoftware?id=479516143&mt=8"]];
+    [[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"http://phobos.apple.com/WebObjects/MZStore.woa/wa/viewSoftware?id=479516143&mt=8"] options:@{} completionHandler:nil];
 }
 
 std::string AppPlatform_iOS::getDateString(int s) {
@@ -203,7 +201,7 @@ int AppPlatform_iOS::getScreenHeight() { return 320; }
 float AppPlatform_iOS::getPixelsPerMillimeter() {
     // @note: @retina has a much higher density, however,
     //        we use 480x320 for the OpenGL context size
-    BOOL isIpad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad);
+    BOOL isIpad = ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad);
     if (isIpad) {
         return 5.1968503937007879f * _viewController->viewScale;
     } else {
@@ -279,7 +277,7 @@ void AppPlatform_iOS::hideKeyboard() {
     [_viewController hideKeyboard];
 	super::hideKeyboard();
 }
-void AppPlatform_iOS::isPowerVR() {
+bool AppPlatform_iOS::isPowerVR() {
 	const char* s = (const char*)glGetString(GL_RENDERER);
 	if (!s) return false;
 	return strstr(s, "SGX") != NULL;
