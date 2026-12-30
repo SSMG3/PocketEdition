@@ -57,6 +57,7 @@ def main() -> int:
         "-sUSE_LIBPNG=1",
         "-sLEGACY_GL_EMULATION=1",
         "-sGL_FFP_ONLY=1",
+        "-sGL_UNSAFE_OPTS=0",
         "-sMIN_WEBGL_VERSION=1",
         "-sMAX_WEBGL_VERSION=2",
         "-sALLOW_MEMORY_GROWTH=1",
@@ -89,6 +90,7 @@ def main() -> int:
         subprocess.run(args, cwd=ROOT, check=True)
     shutil.copy2(ROOT / "handheld/web/index.html", OUTPUT / "index.html")
     shutil.copy2(ROOT / "handheld/web/.nojekyll", OUTPUT / ".nojekyll")
+    shutil.copy2(ROOT / "handheld/project/android/res/drawable-xhdpi/icon.png", OUTPUT / "favicon.png")
     return 0
 
 

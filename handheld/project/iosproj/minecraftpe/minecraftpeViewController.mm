@@ -417,7 +417,7 @@ static NSThread* lastThread = nil;
 - (void)showDialog_CreateWorld
 {
     if (!_dialog) {
-        BOOL isIpad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad);
+        BOOL isIpad = ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad);
         
         CGRect screen = [[UIScreen mainScreen] bounds];
         CGFloat width  = MAX(screen.size.width, screen.size.height);
@@ -450,7 +450,7 @@ static NSThread* lastThread = nil;
 - (void)showDialog_RenameMPWorld
 {
     if (!_dialog) {
-        BOOL isIpad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad);
+        BOOL isIpad = ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad);
         CGRect screen = [[UIScreen mainScreen] bounds];
         CGFloat width  = MAX(screen.size.width, screen.size.height);
         BOOL isIphone5 = (width == 568);

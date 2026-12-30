@@ -23,10 +23,10 @@
 	static unsigned long long _t_start = getStartTime();
 
 #else
-	static int getStartTime() {
+	static unsigned int getStartTime() {
 		timeval now;
 		gettimeofday(&now, 0);
-		return now.tv_sec;
+		return (unsigned int)now.tv_sec;
 	}
 	static unsigned int _t_start = getStartTime();
 #endif

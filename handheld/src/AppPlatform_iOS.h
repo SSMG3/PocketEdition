@@ -16,7 +16,7 @@ class AppPlatform_iOS: public AppPlatform
 public:
     AppPlatform_iOS(minecraftpeViewController* vc) {
         _viewController = vc;
-        srand(time(0));
+        srand((unsigned int)time(0));
 
         LOGI("ViewController in AppPlatform: %p\n", _viewController);
     }

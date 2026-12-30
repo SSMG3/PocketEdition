@@ -99,7 +99,7 @@ static const char* getGameModeName(int mode) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    BOOL isIpad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad);
+    BOOL isIpad = ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad);
 
     UIFont* fontLarge = nil;
     UIFont* fontSmall = nil;
